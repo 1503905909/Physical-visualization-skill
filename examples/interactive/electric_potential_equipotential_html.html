@@ -97,7 +97,7 @@
 
     <div class="grp">
       <p>显示</p>
-      <label class="tog"><input type="checkbox" id="heat" checked>电势色图（截面）</label>
+      <label class="tog" id="heatRow" title="把截面上每点的电势按高低染色：红=高、蓝=低。仅在 2D 剖面视图里作为底图显示。"><input type="checkbox" id="heat" checked>电势色图（2D 剖面底图）</label>
       <label class="tog"><input type="checkbox" id="equip" checked>等势面</label>
       <label class="tog"><input type="checkbox" id="field" checked>电场线</label>
       <label class="tog"><input type="checkbox" id="probeTog" checked>探针</label>
@@ -1012,6 +1012,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       gEquipLine.visible = layers.equip && (!terrain || is2d);
       gArrows.visible = !terrain && layers.field;
       gSlice.visible = layers.heat && !terrain;
+      const heatBox = document.getElementById('heat');
+      const heatRow = document.getElementById('heatRow');
+      if (heatBox && heatRow) {
+        const useless = terrain;   // 3D 地形视图由曲面自己着色
+        heatBox.disabled = useless;
+        heatRow.style.opacity = useless ? 0.45 : 1;
+        heatRow.title = useless
+          ? '3D 立体视图里曲面的颜色已经表示电势高低，这一项只在 2D 剖面生效'
+          : '把截面上每点的电势按高低染色：红=高、蓝=低。仅在 2D 剖面视图里作为底图显示。';
+      }
       gProbe.visible = showProbe;
       gSlice.children.forEach(ch => {
         if (ch.material && ch.material.map) ch.material.opacity = is2d ? 1 : 0.12;
