@@ -393,14 +393,17 @@ class Potential3DSurfaceScene(ThreeDScene):
         self.play(Create(rays), run_time=1.2)
         self.wait(0.8)
 
+        self.say3d("这张曲面画的是电势高低，不是等势面本身。", 1.2)
         self.say3d("这些球面按相同的电势差画，越靠近电荷越密。", 1.0)
         axes = ThreeDAxes(x_range=[-2.4, 2.4, 0.8], y_range=[-2.4, 2.4, 0.8],
                           z_range=[0, 3.4, 0.8], x_length=5.4, y_length=5.4, z_length=3.0)
         axes.set_stroke(MUTED, 1.2)
 
         def h(u, v):
-            r = max(np.hypot(u, v), 0.19)
-            return min(1.0 / r, 3.2)
+            # φ = kQ/r 在原点发散：用 sqrt(r²+r0²) 做平滑 + tanh 饱和，
+            # 这样峰值附近是圆滑的，不会因为网格采样被切成锯齿尖峰
+            r = np.hypot(u, v)
+            return 2.6 * np.tanh((1.0 / np.sqrt(r * r + 0.09)) / 2.6)
 
         surf = Surface(
             lambda u, v: np.array([u, v, h(u, v)]),
@@ -418,8 +421,13 @@ class Potential3DSurfaceScene(ThreeDScene):
 
         f = VGroup(mth("<i>φ</i> =", 34), frac("<i>kQ</i>", "<i>r</i>", 30)) \
             .arrange(RIGHT, buff=0.14).to_corner(UR, buff=0.7)
-        self.add_fixed_in_frame_mobjects(f)
+        fnote = VGroup(
+            cn("取无穷远处 φ = 0", 18, MUTED),
+            cn("电荷附近作平滑截断", 18, MUTED),
+        ).arrange(DOWN, buff=0.12, aligned_edge=RIGHT).next_to(f, DOWN, buff=0.18)
+        self.add_fixed_in_frame_mobjects(f, fnote)
         self.play(FadeIn(f), run_time=0.5)
+        self.play(FadeIn(fnote), run_time=0.4)
 
         self.stop_ambient_camera_rotation()
         rows = VGroup(
@@ -428,15 +436,15 @@ class Potential3DSurfaceScene(ThreeDScene):
                    VGroup(cn("沿电场线", 22), mth("<i>φ</i>", 22), cn("降低", 22))
                    .arrange(RIGHT, buff=0.10)),
             VGroup(cn("等势面", 18, MUTED),
-                   VGroup(cn("垂直电场线，", 22),
-                          mth("<i>W</i> = <i>q</i>(<i>φ</i><sub>A</sub>−<i>φ</i><sub>B</sub>)", 22))
+                   VGroup(cn("垂直电场线；", 22),
+                          mth("<i>φ</i><sub>A</sub> = <i>φ</i><sub>B</sub> ⇒ <i>W</i> = 0", 22))
                    .arrange(RIGHT, buff=0.10)),
         )
         for r in rows:
             r.arrange(RIGHT, buff=0.35)
         rows.arrange(DOWN, buff=0.42, aligned_edge=LEFT).move_to([-3.25, -1.75, 0])
         self.add_fixed_in_frame_mobjects(rows)
-        self.say3d("电势是“高度”，电势差 U 才是电荷真正感受到的。", 0.8)
+        self.say3d("两点间的电势差，决定单位正电荷移动时电场力做的功。", 1.2)
         self.play(FadeIn(rows, shift=RIGHT * 0.2), run_time=0.9)
         self.wait(1.4)
 

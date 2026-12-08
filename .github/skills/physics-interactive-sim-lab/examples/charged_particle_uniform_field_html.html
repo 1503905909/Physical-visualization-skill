@@ -343,7 +343,7 @@
        版面四段：①加速区 23~201 ｜ 过渡带 201~281（占画布宽 8.3%）｜
        ②偏转区 281 → 281+L ｜ 出板区（速度三角形 + y 标尺，标尺在出板点右侧 145 px）。 */
     const LW = 960, LH = 540;
-    const VIEW = { left: 281, midY: 330, pxPerM: 5000, plateThick: 24, panelLimit: LW - 14 };
+    const VIEW = { left: 281, midY: 330, pxPerM: 5000, plateThick: 11, panelLimit: LW - 14 };
 
     /* 参数卡已移到画布外（右侧独立白卡），画布内不再给浮层面板让位：
        出板区可用到画布右缘，panelLimit 固定为逻辑宽度减 14。 */
@@ -371,7 +371,7 @@
 
     /* 加速区：示意画法。极板中心开孔（半高 14 px），粒子从孔中通过；
        两板板心 32 / 201（板厚 18），粒子行程只用于动画，不是题目条件。 */
-    const ACC = { left: 32, right: 201, inset: 13, halfH: 130, holeHalf: 14, thick: 18 };
+    const ACC = { left: 32, right: 201, inset: 13, halfH: 130, holeHalf: 14, thick: 11 };
 
     const PARTICLES = {
       electron: { label: "电子",   m: 9.109e-31, q: -1.602e-19 },
@@ -657,18 +657,26 @@
       ctx.save();
 
       // 两块板都在中线处开孔：粒子从孔中通过，而不是从实心金属板里穿过去
-      const perforatedPlate = (x, col, fill) => {
-        ctx.fillStyle = fill;
+      const perforatedPlate = (x, col, fill, side) => {
         ctx.strokeStyle = col;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.6;
         [[g.accelTop, holeTop], [holeBottom, g.accelBottom]].forEach(([y0, y1]) => {
-          roundRectPath(x - half, y0, ACC.thick, y1 - y0, 4);
+          // 侧面
+          ctx.fillStyle = side;
+          ctx.beginPath();
+          ctx.moveTo(x + half, y0); ctx.lineTo(x + half + 8, y0 - 5);
+          ctx.lineTo(x + half + 8, y1 - 5); ctx.lineTo(x + half, y1);
+          ctx.closePath();
+          ctx.fill();
+          // 正面
+          ctx.fillStyle = fill;
+          roundRectPath(x - half, y0, ACC.thick, y1 - y0, 2);
           ctx.fill();
           ctx.stroke();
         });
       };
-      perforatedPlate(g.accelLeft, leftCol, leftFill);
-      perforatedPlate(g.accelRight, rightCol, rightFill);
+      perforatedPlate(g.accelLeft, leftCol, leftFill, negative ? "rgba(107,124,255,0.26)" : "rgba(255,93,108,0.26)");
+      perforatedPlate(g.accelRight, rightCol, rightFill, negative ? "rgba(255,93,108,0.26)" : "rgba(107,124,255,0.26)");
 
       // 孔口上下各一道亮线：让“从孔里穿出”一眼可见
       ctx.strokeStyle = "rgba(226,240,244,0.6)";
@@ -719,7 +727,7 @@
       const endX = g.right - 24;
       const span = endX - startX;
       if (span < 60) return [(g.left + g.right) / 2 + 10];
-      const n = Math.max(2, Math.round(span / 92));
+      const n = Math.max(3, Math.round(span / 68));
       const xs = [];
       for (let i = 0; i < n; i += 1) xs.push(startX + (span * i) / (n - 1));
       return xs;
@@ -736,9 +744,8 @@
       const yB = sign > 0 ? g.bottomInner - pad : g.topInner + pad;
 
       ctx.save();
-      ctx.setLineDash([4, 6]);
       fieldLineXs(g, m).forEach((x) => {
-        drawArrow(x, yA, x, yB, "rgba(255,255,255,0.24)", 1.5, 7);
+        drawArrow(x, yA, x, yB, "rgba(226,240,246,0.30)", 1.15, 6);
       });
       ctx.restore();
     }
@@ -750,12 +757,34 @@
       const col = neutral ? "#9fb6bf" : positive ? "#ff5d6c" : "#6b7cff";
       const fill = neutral ? "rgba(159,182,191,0.12)" : positive ? "rgba(255,93,108,0.16)" : "rgba(107,124,255,0.18)";
 
+      const L = g.left, R = g.right, W = R - L, H = VIEW.plateThick;
+      const DX = 11, DY = 7;   // 等轴测偏移：暗示厚度
       ctx.save();
+
+      // 顶面（平行四边形）
+      ctx.fillStyle = neutral ? "rgba(159,182,191,0.26)" : positive ? "rgba(255,93,108,0.30)" : "rgba(107,124,255,0.32)";
+      ctx.beginPath();
+      ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.lineTo(R + DX, y - DY); ctx.lineTo(L + DX, y - DY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 右侧面
+      ctx.fillStyle = neutral ? "rgba(159,182,191,0.18)" : positive ? "rgba(255,93,108,0.20)" : "rgba(107,124,255,0.22)";
+      ctx.beginPath();
+      ctx.moveTo(R, y); ctx.lineTo(R + DX, y - DY); ctx.lineTo(R + DX, y - DY + H); ctx.lineTo(R, y + H);
+      ctx.closePath();
+      ctx.fill();
+
+      // 正面
       ctx.fillStyle = fill;
-      roundRectPath(g.left, y, g.right - g.left, VIEW.plateThick, 6);
+      roundRectPath(L, y, W, H, 2);
       ctx.fill();
       ctx.strokeStyle = col;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // 正面与顶面的棱
+      ctx.beginPath();
+      ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.lineTo(R + DX, y - DY); ctx.lineTo(L + DX, y - DY); ctx.closePath();
       ctx.stroke();
       ctx.restore();
     }
