@@ -28,3 +28,15 @@ tmp/
 
 # Office 临时锁文件
 ~$*
+
+# 数据分析临时文件（个人成绩/脚本，不入库）
+*.xlsx
+*.csv
+sig_*.py
+sig_*.txt
+make_name_table*.py
+sort*.py
+minus*.py
+mk_*.py
+mk_new_csv.py
+*_out.txt
