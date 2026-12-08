@@ -95,6 +95,7 @@
       <label class="tog"><input type="checkbox" id="field" checked>电场线</label>
       <label class="tog"><input type="checkbox" id="equip" checked>等势面</label>
       <label class="tog"><input type="checkbox" id="heat">电势色图（截面）</label>
+      <label class="tog"><input type="checkbox" id="probeTog" checked>试探电荷</label>
     </div>
 
     <p class="tip" id="tip"></p>
@@ -833,15 +834,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         addArrowheads(ln.pts, col, gArrows, 1);
         addArrowheads(ln.pts, col, gArrows, -1);
 
-        // 绕 x 轴旋转出空间场线
+        // 绕 x 轴旋转出空间场线（每条都带箭头，不然只有剖面看得出方向）
         for (let k = 1; k < AZ; k++) {
           const th = (k / AZ) * Math.PI * 2;
           const c = Math.cos(th), s = Math.sin(th);
           const pts3 = ln.pts.map(p => new THREE.Vector3(p[0], p[1] * c, p[1] * s));
           gFieldSpace.add(new THREE.Line(
             new THREE.BufferGeometry().setFromPoints(pts3),
-            new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.16 })
+            new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.22 })
           ));
+          addArrowheads3D(ln.pts, c, s, col, gFieldSpace);
+          addArrowheads3D(ln.pts, c, s, col, gFieldSpace, -1);
         }
       }
 
@@ -854,6 +857,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             gArrows.add(a);
           }
         }
+      }
+    }
+
+    /* 3D 场线上的箭头：把平面采样点按绕 x 轴旋转 (c, s) 映射到三维再定向 */
+    function addArrowheads3D(pts, c, s, color, group, mir = 1) {
+      const n = pts.length;
+      for (const f of [0.38, 0.72]) {
+        const i = Math.floor(n * f);
+        if (i < 2 || i >= n - 1) continue;
+        const a = pts[i - 1], b = pts[i + 1];
+        const pa = new THREE.Vector3(a[0], a[1] * c * mir, a[1] * s * mir);
+        const pb = new THREE.Vector3(b[0], b[1] * c * mir, b[1] * s * mir);
+        const dir = pb.clone().sub(pa);
+        if (dir.lengthSq() < 1e-9) continue;
+        dir.normalize();
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.038, 0.13, 6),
+          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55 })
+        );
+        cone.position.set(pts[i][0], pts[i][1] * c * mir, pts[i][1] * s * mir);
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        group.add(cone);
       }
     }
 
@@ -958,7 +983,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       new THREE.RingGeometry(0.16, 0.2, 32),
       new THREE.MeshBasicMaterial({ color: 0xffd84d, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
     );
-    gProbe.add(probeMesh, probeRing);
+    // 试探电荷受力方向（+q 所以 F 与 E 同向），拖动时随手更新
+    const probeForce = new THREE.ArrowHelper(
+      new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 0.9, 0xffd166, 0.26, 0.11
+    );
+    gProbe.add(probeMesh, probeRing, probeForce);
 
     function updateProbe() {
       const pz = cfg.mode === "potential" && state.view !== "2d" ? hgt(probe.x, probe.y) + 0.03 : 0.06;
@@ -966,6 +995,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       probeRing.position.set(probe.x, probe.y, pz);
       const v = field.potential(probe.x, probe.y, 0);
       const e = field.field(probe.x, probe.y, 0);
+      const em = Math.hypot(e.x, e.y);
+      if (em > 1e-9) {
+        probeForce.visible = true;
+        probeForce.position.set(probe.x, probe.y, pz + 0.02);
+        probeForce.setDirection(new THREE.Vector3(e.x / em, e.y / em, 0));
+        probeForce.setLength(0.9, 0.26, 0.11);
+      } else {
+        probeForce.visible = false;
+      }
       if (cfg.onProbe) cfg.onProbe({ phi: v, e, scene: field.sc });
     }
 
@@ -980,6 +1018,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       gFieldPlane.visible = !terrain && layers.field;
       gEquipLine.visible = layers.equip && (!terrain || is2d);
       gArrows.visible = !terrain && layers.field;
+      gProbe.visible = showProbe;
       gSlice.visible = layers.heat && !terrain;
       gSlice.children.forEach(ch => {
         if (ch.material && ch.material.map) ch.material.opacity = is2d ? 1 : 0.12;
@@ -991,17 +1030,45 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     // ---------- 交互 ----------
     let dragging = false, last = { x: 0, y: 0 };
+    let draggingProbe = false;
+    const PROBE_HIT = 0.55;          // 试探电荷的抓取半径（世界坐标）
+    function nearProbe(e) {
+      if (!gProbe.visible) return null;
+      const p = pickOnPlane(e);
+      if (!p) return null;
+      return Math.hypot(p.x - probe.x, p.y - probe.y) <= PROBE_HIT ? p : null;
+    }
     renderer.domElement.addEventListener("pointerdown", e => {
       if (state.view === "3d") {
+        // 3D 里也允许抓试探电荷：先对探针做一次拾取，没中才转成转动视角
+        const rect = renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        const rc = new THREE.Raycaster();
+        rc.setFromCamera(ndc, persp);
+        if (rc.intersectObject(probeMesh, true).length) {
+          draggingProbe = true;
+          renderer.domElement.style.cursor = "grabbing";
+          return;
+        }
         dragging = true; last = { x: e.clientX, y: e.clientY };
         renderer.domElement.style.cursor = "grabbing";
-      } else if (cfg.mode === "potential") {
+        return;
+      }
+      // 2D：先看是不是点在试探电荷上 —— 抓到就拖，任何场景都能拖
+      if (nearProbe(e)) {
+        draggingProbe = true;
+        renderer.domElement.style.cursor = "grabbing";
+        return;
+      }
+      if (cfg.mode === "potential") {
         const p = pickOnPlane(e);
         if (p) { probe = p; updateProbe(); }
         draggingProbe = true;
       }
     });
-    let draggingProbe = false;
     addEventListener("pointerup", () => { dragging = false; draggingProbe = false; renderer.domElement.style.cursor = "grab"; });
     addEventListener("pointermove", e => {
       if (dragging) {
@@ -1012,6 +1079,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       } else if (draggingProbe) {
         const p = pickOnPlane(e);
         if (p) { probe = p; updateProbe(); }
+      } else if (state.view !== "3d") {
+        // 悬停在试探电荷上时给个可拖的手型
+        renderer.domElement.style.cursor = nearProbe(e) ? "grab" : "default";
       }
     });
     renderer.domElement.addEventListener("wheel", e => {
@@ -1056,6 +1126,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     function setLevels(n) { state.levels = n; buildEquipotential(); buildTerrain(); applyView(); }
     function setDensity(n) { state.density = n; buildFieldLines(); applyView(); }
     function setScale(s) { state.scale = s; buildSlice(); buildTerrain(); applyView(); }
+    let showProbe = true;
+    function setProbe(on) { showProbe = on; gProbe.visible = on; }
     function setLayer(k, on) { layers[k] = on; applyView(); }
 
     function onResize() {
@@ -1079,7 +1151,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       renderer.render(scene, state.view === "2d" ? ortho : persp);
     })();
 
-    return { setScene, setView, setLevels, setDensity, setScale, setLayer, state };
+    return { setScene, setView, setLevels, setDensity, setScale, setLayer, setProbe, state };
   }
 
   window.ElectricLab = { init, SCENES };
@@ -1146,6 +1218,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   document.getElementById('field').onchange = e => lab.setLayer('field', e.target.checked);
   document.getElementById('equip').onchange = e => lab.setLayer('equip', e.target.checked);
   document.getElementById('heat').onchange = e => lab.setLayer('heat', e.target.checked);
+document.getElementById('probeTog').onchange = e => lab.setProbe(e.target.checked);
 })();
 </script>
 </body>

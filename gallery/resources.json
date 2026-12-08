@@ -202,16 +202,18 @@
     {
       "id": "electric_potential_equipotential",
       "type": "manim",
-      "title": "电势与等势面课堂动画",
+      "title": "电势与等势面讲解动画",
       "chapter": "必修三 · 第十章",
       "chapterName": "静电场中的能量",
       "topic": "电势、等势面",
       "tags": [
-        "等势线",
-        "垂直关系",
-        "三维等势面"
+        "概念先行",
+        "电势",
+        "等势面",
+        "3D 曲面",
+        "0.4倍速"
       ],
-      "desc": "平面等势线到透明等势面，讲清电势、电场方向与二者垂直关系。",
+      "desc": "146 秒：课堂口吻讲电势 —— 先看“电势地图”→ 斜坡类比（匀强场 φ=E·d 线性）→ 对照表 → 定义 φ=Eₚ/q（每单位正电荷）→ 沿场线降低 → 负电荷对照 → 等势面 W=0 → 3D 同心球面与“电势山”（点电荷 1/r）。0.4 倍速、带字幕。",
       "path": ".github/skills/manim-physics-animator/examples/electric_potential_equipotential.py",
       "scene": "ElectricPotentialEquipotentialScene"
     },

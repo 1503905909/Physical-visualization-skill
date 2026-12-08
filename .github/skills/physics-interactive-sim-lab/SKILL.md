@@ -163,8 +163,8 @@ rcParams["axes.unicode_minus"] = False
 ## 可参考示例
 
 - `examples/coulombs_law_html.html`：库仑定律单文件网页仿真，包含可拖拽电荷、标尺、力箭头和实时力值。
-- `examples/electric_field_lines_html.html`：点电荷和两点电荷电场线网页资源，包含场景切换和可拖拽正试探电荷。
-- `examples/electric_potential_equipotential_html.html`：电势与等势面网页资源，包含电势颜色图、等势线、电场方向箭头和可拖拽电势探针。
+- `examples/electric_field_lines_html.html`：点电荷和两点电荷电场线网页，2D/3D 可切换；正试探电荷在 2D、3D 下都能拖动（并显示 F 方向箭头），3D 场线沿各方位都有箭头。
+- `examples/electric_potential_equipotential_html.html`：电势与等势面网页，5 个场景（正/负点电荷、等量异种、等量同种、匀强电场）；含电势色图、等势面（点电荷为回转球面、匀强电场为一组平行平面）、电场线、可拖拽电势探针，2D/3D 可切换。
 - `examples/charged_particle_uniform_field_html.html`：带电粒子在匀强电场中偏转的网页资源，包含平行板电场、轨迹、矢量、播放和参数控制。
 - `examples/cyclotron_html.html`：回旋加速器网页资源，包含 D 形盒、磁场符号、缝隙内直线加速（轨迹为“半圆 + 直线过缝”交替）、B、U、粒子类型调节。
 - `examples/capacitor_html.html`：平行板电容器网页资源，包含 S、d、εr、U 调节，"接通电源 U 不变/断开电源 Q 不变"两种情形对比，以及 C、Q、E、W 实时读数。

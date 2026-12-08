@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """生成资源画廊 index.html（单文件、可离线打开、可直接用 GitHub Pages）。
 
 用法：
@@ -353,8 +353,16 @@ JS = """
 
 def build_page(reg: dict) -> str:
     site = reg["site"]
+    # 只展示“有东西可看”的资源：manim 条目必须有渲染好的 mp4，没渲染的整条不上架
+    res = [
+        r for r in reg["resources"]
+        if r["type"] == "html" or video_for(r["id"])
+    ]
+    skipped = [r["id"] for r in reg["resources"] if r["type"] != "html" and not video_for(r["id"])]
+    if skipped:
+        print("跳过未渲染的资源:", ", ".join(skipped))
     res = sorted(
-        reg["resources"],
+        res,
         key=lambda r: (
             CHAPTER_ORDER.index(r["chapter"]) if r["chapter"] in CHAPTER_ORDER else 99,
             0 if r["type"] == "html" else 1,
