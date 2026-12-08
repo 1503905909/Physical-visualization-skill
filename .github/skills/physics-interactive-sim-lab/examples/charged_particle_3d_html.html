@@ -295,9 +295,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const cv = document.createElement("canvas");
       cv.width = 256; cv.height = 256;
       const g = cv.getContext("2d");
-      g.fillStyle = "#0d1b18"; g.fillRect(0, 0, 256, 256);
-      g.strokeStyle = "rgba(126,224,161,0.35)"; g.lineWidth = 1;
+      g.fillStyle = "#173a31"; g.fillRect(0, 0, 256, 256);
+      const glow = g.createRadialGradient(128, 128, 10, 128, 128, 190);
+      glow.addColorStop(0, "rgba(120,255,205,0.55)");
+      glow.addColorStop(1, "rgba(120,255,205,0.02)");
+      g.fillStyle = glow; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = "rgba(150,255,205,0.55)"; g.lineWidth = 1;
       for (let i = 0; i <= 256; i += 32) {
+        g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
+        g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
+      }
+      g.strokeStyle = "rgba(190,255,225,0.85)"; g.lineWidth = 2;
+      for (let i = 0; i <= 256; i += 128) {
         g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
         g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
       }
@@ -305,8 +314,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       tex.colorSpace = THREE.SRGBColorSpace;
       screenMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(9, 9),
-        new THREE.MeshStandardMaterial({ map: tex, color: 0x9ff0c8, transparent: true,
-          opacity: 0.42, side: THREE.DoubleSide, roughness: 1, metalness: 0 })
+        new THREE.MeshBasicMaterial({ map: tex, color: 0xc8ffe6, transparent: true,
+          opacity: 0.92, side: THREE.DoubleSide, depthWrite: false })
       );
       screenMesh.rotation.y = -Math.PI / 2;
       gPlates.add(screenMesh);
