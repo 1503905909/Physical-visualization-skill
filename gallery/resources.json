@@ -220,23 +220,23 @@
     {
       "id": "charged_particle_uniform_field",
       "type": "manim",
-      "title": "带电粒子偏转课堂动画",
+      "title": "带电粒子偏转（反问题：已知出射角求场强）",
       "chapter": "必修三 · 第十章",
       "chapterName": "静电场中的能量",
       "topic": "带电粒子的运动",
       "tags": [
         "分步解题",
-        "类平抛",
-        "E = 2E₀tanθ"
+        "反问题",
+        "E = (2√3/3)E₀"
       ],
-      "desc": "30 秒分步解题：读图 → 判断受力 → 建立模型（加速段匀加速、偏转段类平抛）→ 推导 tanθ = qEL/(mv₀²) → 代入 v₀² 得 E = 2E₀tanθ（θ=30° 时约 1.15E₀）→ 量纲与极限检验。",
+      "desc": "75 秒分步解题：加速段用动能定理 qE₀L = ½mv₀²，偏转段类平抛，推出 tanθ = qEL/(mv₀²)，代入得 E = (2√3/3)E₀（θ = 30°，精确值），最后做量纲与极限检验。与「教材第 5 题」那条互补：这条是已知出射角求场强。",
       "path": ".github/skills/manim-physics-animator/examples/charged_particle_uniform_field.py",
       "scene": "ChargedParticleUniformFieldScene"
     },
     {
       "id": "electron_accelerate_then_deflect",
       "type": "manim",
-      "title": "电子先加速再偏转（教材第 5 题）",
+      "title": "带电粒子在电场中的运动：加速与偏转（教材第 5 题）",
       "chapter": "必修三 · 第十章",
       "chapterName": "静电场中的能量",
       "topic": "带电粒子的运动",
