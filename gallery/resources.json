@@ -343,6 +343,23 @@
       "desc": "磁铁插入拔出线圈，电流计偏转与回零；定量给出平均感应电动势，并对比磁通量增大与减小时的电流方向。",
       "path": ".github/skills/manim-physics-animator/examples/faraday_lenz.py",
       "scene": "FaradayLenzScene"
+    },
+    {
+      "id": "charged_particle_3d_html",
+      "type": "html",
+      "title": "带电粒子在电场中的运动（3D 交互）",
+      "chapter": "必修三 · 第十章",
+      "chapterName": "静电场中的能量",
+      "topic": "带电粒子的运动",
+      "tags": [
+        "3D",
+        "可旋转",
+        "电场线",
+        "轨迹"
+      ],
+      "desc": "真三维交互：加速区两块竖板 + 偏转区两块横板，板间竖直场线、粒子轨迹为空间曲线；可拖动旋转、滚轮缩放，调 U₀/U/L/d 或换电子/质子/α 粒子时场景实时重建，右侧同步给出 v₀、E、a、t、|y|、tanθ。",
+      "path": ".github/skills/physics-interactive-sim-lab/examples/charged_particle_3d_html.html",
+      "thumb": "gallery/thumbs/charged_particle_3d_html.png"
     }
   ]
 }
