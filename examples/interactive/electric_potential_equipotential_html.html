@@ -100,6 +100,7 @@
       <label class="tog"><input type="checkbox" id="heat" checked>电势色图（截面）</label>
       <label class="tog"><input type="checkbox" id="equip" checked>等势面</label>
       <label class="tog"><input type="checkbox" id="field" checked>电场线</label>
+      <label class="tog"><input type="checkbox" id="probeTog" checked>探针</label>
     </div>
 
     <button class="reset" id="resetProbe">重置探针</button>
@@ -1011,6 +1012,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       gEquipLine.visible = layers.equip && (!terrain || is2d);
       gArrows.visible = !terrain && layers.field;
       gSlice.visible = layers.heat && !terrain;
+      gProbe.visible = showProbe;
       gSlice.children.forEach(ch => {
         if (ch.material && ch.material.map) ch.material.opacity = is2d ? 1 : 0.12;
       });
@@ -1025,7 +1027,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (state.view === "3d") {
         dragging = true; last = { x: e.clientX, y: e.clientY };
         renderer.domElement.style.cursor = "grabbing";
-      } else if (cfg.mode === "potential") {
+      } else if (cfg.mode === "potential" && showProbe) {
         const p = pickOnPlane(e);
         if (p) { probe = p; updateProbe(); }
         draggingProbe = true;
@@ -1090,6 +1092,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     function setLevels(n) { state.levels = n; buildEquipotential(); buildTerrain(); applyView(); }
     function setDensity(n) { state.density = n; buildFieldLines(); applyView(); }
     function setScale(s) { state.scale = s; buildSlice(); buildTerrain(); applyView(); }
+    let showProbe = true;
+    function setProbe(on) { showProbe = on; gProbe.visible = on; }
     function setLayer(k, on) { layers[k] = on; applyView(); }
 
     function onResize() {
@@ -1113,7 +1117,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       renderer.render(scene, state.view === "2d" ? ortho : persp);
     })();
 
-    return { setScene, setView, setLevels, setDensity, setScale, setLayer, state };
+    return { setScene, setView, setLevels, setDensity, setScale, setLayer, setProbe, state };
   }
 
   window.ElectricLab = { init, SCENES };
@@ -1189,6 +1193,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   document.getElementById('heat').onchange = e => lab.setLayer('heat', e.target.checked);
   document.getElementById('equip').onchange = e => lab.setLayer('equip', e.target.checked);
   document.getElementById('field').onchange = e => lab.setLayer('field', e.target.checked);
+document.getElementById('probeTog').onchange = e => lab.setProbe(e.target.checked);
   document.getElementById('resetProbe').onclick = () => { lab.setScene(lab.state.scene); };
 })();
 </script>
