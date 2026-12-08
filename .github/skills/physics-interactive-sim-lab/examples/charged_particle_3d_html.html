@@ -139,11 +139,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const p = PARTICLES[S.particle];
     const L = S.L / 100, d = S.d / 100;
     const v0 = Math.sqrt(2 * Math.abs(p.q) * S.U0 / p.m);
-    const E = S.U / d;                         // 有符号：正表示场向下
-    const a = Math.abs(p.q) * E / p.m;         // 有符号加速度（y 向上为负）
+    const E = S.U / d;                         // 场强大小
+    const Ey = -E;                             // 场强矢量的 y 分量：U>0 时场向下（−y）
+    const ay = p.q * Ey / p.m;                 // 加速度（含符号；+y 向上）
     const t = L / v0;
-    const y = 0.5 * a * t * t;                 // 出射时 y 位移（m）
-    return { p, L, d, v0, E, a, t, y };
+    const y = 0.5 * ay * t * t;                // 出射时 y 位移（m，+ 表示向上）
+    return { p, L, d, v0, E, Ey, a: ay, t, y };
   }
 
   /* ---------------- 场景 ---------------- */
@@ -262,7 +263,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const Lcm = S.L, dCm = S.d;
     const ENTER_X = -5.2;
     const plateLen = Lcm, halfD = dCm / 2;
-    const sign = M.E > 0 ? -1 : 1;            // E 向下（-y）时箭头也向下
+    const sign = M.Ey < 0 ? -1 : 1;           // E 向下（-y）时箭头也向下
 
     // 偏转区：竖直场线，铺满板间
     const nx = Math.max(3, Math.round(plateLen / 2.4));
@@ -278,10 +279,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
                  a.cone.material.transparent = true; a.cone.material.opacity = 0.8; gField.add(a); }
       }
     }
-    // 加速区：水平场线
+    // 加速区：水平场线，方向由电荷符号决定（电子：右板为正，场向左）
+    const accelDir = M.p.q < 0 ? -1 : 1;
     for (let k = 0; k <= 2; k++) {
       const z = -1.6 + k * 1.6;
-      const a = arrow(new THREE.Vector3(-9.0, 0, z), new THREE.Vector3(-5.6, 0, z), 0xa9e2f0, 0.05);
+      const x0 = accelDir < 0 ? -5.6 : -9.0;
+      const x1 = accelDir < 0 ? -9.0 : -5.6;
+      const a = arrow(new THREE.Vector3(x0, 0, z), new THREE.Vector3(x1, 0, z), 0xa9e2f0, 0.05);
       if (a) { a.line.material.transparent = true; a.line.material.opacity = 0.35;
                a.cone.material.transparent = true; a.cone.material.opacity = 0.45; gField.add(a); }
     }
@@ -401,7 +405,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (!pts.length) return;
     const i = Math.min(pts.length - 1, Math.max(0, Math.floor(u * (pts.length - 1))));
     particle.position.copy(pts[i]);
-    const sign = M.a > 0 ? -1 : 1;             // a>0 表示加速度向下
+    const sign = M.a >= 0 ? 1 : -1;            // a>0 表示加速度向上（+y）
     forceArrow.position.copy(pts[i]);
     forceArrow.setDirection(new THREE.Vector3(0, sign, 0));
     forceArrow.visible = document.getElementById("tForce").checked;
