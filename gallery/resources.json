@@ -360,6 +360,22 @@
       "desc": "真三维交互：加速区两块竖板 + 偏转区两块横板，板间竖直场线、粒子轨迹为空间曲线；可拖动旋转、滚轮缩放，调 U₀/U/L/d 或换电子/质子/α 粒子时场景实时重建，右侧同步给出 v₀、E、a、t、|y|、tanθ。",
       "path": ".github/skills/physics-interactive-sim-lab/examples/charged_particle_3d_html.html",
       "thumb": "gallery/thumbs/charged_particle_3d_html.png"
+    },
+    {
+      "id": "charged_particle_motion",
+      "type": "manim",
+      "title": "带电粒子在电场中的运动（加速 + 偏转）",
+      "chapter": "必修三 · 第十章",
+      "chapterName": "静电场中的能量",
+      "topic": "带电粒子的运动",
+      "tags": [
+        "课堂口吻",
+        "动能定理",
+        "类平抛"
+      ],
+      "desc": "按课堂讲解节奏重做：粒子由静止经 U₁ 加速 → 进入偏转场，先讲受力与运动分解，再用动能定理 qU₁ = ½mv₀² 求 v₀，最后合成出射速度与方向。带逐句字幕。",
+      "path": ".github/skills/manim-physics-animator/examples/videos/charged_particle_motion.mp4",
+      "scene": ""
     }
   ]
 }

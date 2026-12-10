@@ -1,873 +1,197 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
-  <title>洛伦兹力与带电粒子在匀强磁场中的圆周运动</title>
-  <style>
-    :root {
-      --page: #f4f6f8;
-      --card: #ffffff;
-      --ink: #16232b;
-      --muted: #5d7480;
-      --line: #e3e8ec;
-      --stage: #0b141a;
-      --accent: #2f7f8f;
-      --positive: #d92d2d;
-      --negative: #3558ff;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>洛伦兹力与圆周运动 · 受力与运动过程</title>
+<style>
+:root{--page:#f4f6f8;--card:#fff;--ink:#16232b;--muted:#5d7480;--line:#e3e8ec;--accent:#2f7f8f;--stage:#0b141a}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}button,select{cursor:pointer}button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.topbar{min-height:56px;display:flex;align-items:center;gap:16px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}.brand{font-size:16px;margin:0;white-space:nowrap}
+.readout{margin-left:auto;display:flex;align-items:center;padding:4px 2px;border:1px solid var(--line);border-radius:10px;overflow:auto}.ro-item{display:flex;align-items:baseline;gap:6px;padding:0 11px;white-space:nowrap;font-size:13px}.ro-item+.ro-item{border-left:1px solid var(--line)}.ro-k{color:var(--muted)}.ro-item b{font-variant-numeric:tabular-nums}.ro-item sup{font-size:9px}
+button{border:1px solid #dfe6ea;border-radius:8px;background:#fff;color:var(--ink);min-height:34px;padding:5px 12px}button:hover:not(:disabled){background:#f0f6f7}.round{width:32px;min-height:32px;border-radius:50%;padding:0}.active,.primary{background:var(--ink);border-color:var(--ink);color:#fff}.active:hover:not(:disabled),.primary:hover:not(:disabled){background:#2b424e}
+.workspace{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:start;gap:18px;padding:14px 20px 18px;max-width:1680px;margin:auto}.stage-column{min-width:0;display:flex;flex-direction:column;gap:10px}.stage-frame{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--stage);border-radius:14px;box-shadow:0 12px 30px #0b141a26}.stage-frame canvas{display:block;width:100%;height:100%}
+.transport,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px}.transport button{font-size:13px;font-weight:600}.transport .spacer{flex:1}.zoom{display:flex;gap:5px;align-items:center}.zoom button{width:32px;padding:0;font-size:18px}.zoom .fit-view{width:auto;padding:0 9px;font-size:13px}.zoom span{font-size:12px;color:var(--muted);min-width:40px;text-align:center}.rate{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}.rate select{border:1px solid var(--line);border-radius:6px;padding:5px 3px;color:var(--ink);background:white;font-size:12px;max-width:150px}
+.legend{justify-content:center;padding:7px 10px;gap:8px 18px;color:var(--muted);font-size:12px}.lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sw{display:inline-block;width:15px;height:3px;background:#22c55e}.sw.force{background:#ffd166}.sw.ghost{height:0;border-top:2px dashed #8698a4;background:none}.sw.v{background:#74e8c2}.vector-note{color:#647984;font-size:11px}
+.panel{padding:14px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px #16232b0a}.group+.group{margin-top:16px}.group-label{margin:0 0 8px;font-size:12px;color:#748894;letter-spacing:.04em}.scene-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}.scene-btn{padding:5px 3px;font-size:13px}.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}.row b{color:var(--ink);font-size:12px;white-space:nowrap}input[type=range]{width:100%;height:20px;margin:5px 0 0;accent-color:var(--accent);cursor:pointer}.toggle{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:13px;cursor:pointer}.toggle input{width:15px;height:15px;margin:0;accent-color:var(--accent)}
+details{border-top:1px solid var(--line);padding-top:11px}summary{cursor:pointer;color:var(--muted);font-size:13px}.note{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.7}.compare{border-top:1px solid var(--line);padding-top:13px}.compare button{font-size:12px;padding:5px}.compare .note{font-variant-numeric:tabular-nums}.status{border-top:1px solid var(--line);padding-top:10px;color:#576f7a;font-size:12px;min-height:29px}
+.drawer{position:absolute;z-index:10;right:20px;top:14px;width:340px;max-height:calc(100vh - 90px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 20px 48px #16232b33}.drawer[hidden]{display:none}.drawer-head{display:flex;justify-content:space-between;align-items:center}.drawer h2{font-size:15px;margin:0}.drawer h3{font-size:13px;margin:16px 0 5px;color:#607985}.drawer p,.drawer li{font-size:13px;line-height:1.8;color:#405965}.drawer p{margin:5px 0}.drawer ul{padding-left:18px;margin:5px 0}.drawer-close{font-size:18px;padding:0;width:30px;min-height:30px}.drawer .dim{font-size:12px;color:#7b8c96}
+@media(max-width:1150px){.workspace{grid-template-columns:minmax(0,1fr) 250px;padding:12px 14px;gap:14px}.panel{padding:12px}.transport .spacer{display:none}.transport{gap:6px}.drawer{right:14px}}
+@media(max-width:980px){.topbar{flex-wrap:wrap;padding:10px 14px;gap:9px}.readout{order:3;width:100%;margin:0}.round{margin-left:auto}.workspace{grid-template-columns:1fr;max-width:800px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:16px}.group+.group{margin-top:0}.status{grid-column:1/-1}.drawer{position:fixed;top:70px;right:12px;max-height:calc(100dvh - 90px);width:min(340px,calc(100vw - 24px))}}
+@media(max-width:540px){.brand{font-size:15px}.ro-item{padding:0 8px;font-size:12px}.workspace{padding:10px;gap:12px}.stage-frame{aspect-ratio:4/3;border-radius:11px}.panel{display:block}.group+.group{margin-top:16px}.transport{gap:7px}.transport .rate{margin-left:auto}.transport button{padding:5px 10px}.zoom button{padding:0}.legend{justify-content:flex-start;gap:7px 14px}.vector-note{width:100%}.rate select{max-width:143px}}
 
-    * { box-sizing: border-box; }
-
-    html, body { height: 100%; }
-    body { margin: 0; background: var(--page); color: var(--ink); overflow: hidden;
-           font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
-           -webkit-font-smoothing: antialiased; }
-
-    /* —— 顶栏：白底，高 56px —— */
-    .topbar { height: 56px; display: flex; align-items: center; gap: 16px;
-              padding: 0 20px; background: var(--card); border-bottom: 1px solid var(--line); }
-    .brand { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .01em;
-             white-space: nowrap; }
-
-    /* 读数条：白底小卡片，标签 + 深色加粗数值 */
-    .readout { margin-left: auto; display: flex; align-items: center; min-width: 0;
-               padding: 3px 2px; background: var(--card); border: 1px solid var(--line);
-               border-radius: 10px; box-shadow: 0 1px 2px rgba(22, 35, 43, .05); }
-    .ro-item { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 11px;
-               font-size: 12.5px; white-space: nowrap; }
-    .ro-item + .ro-item { border-left: 1px solid #eef2f4; }
-    .ro-k { color: var(--muted); font-size: 12.5px; }
-    .ro-item b { color: var(--ink); font-size: 13.5px; font-weight: 700; }
-    .ro-item b sup { font-size: 9px; }
-    .ro-item.pos b { color: var(--positive); }
-    .ro-item.neg b { color: var(--negative); }
-
-    .top-actions { margin-left: 4px; display: flex; gap: 8px; }
-    .top-btn { height: 30px; padding: 0 13px; border: 1px solid var(--line);
-               border-radius: 8px; background: var(--card); color: var(--ink);
-               font-family: inherit; font-size: 12.5px; font-weight: 600; line-height: 1;
-               cursor: pointer; }
-    .top-btn:hover { background: #f7f9fa; border-color: #d5dde2; }
-    .top-btn.round { width: 30px; padding: 0; border-radius: 50%;
-                     color: var(--muted); font-weight: 700; font-size: 13px; }
-    .top-btn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
-
-    /* —— 主体：左黑色画布窗口 + 右白色参数卡 —— */
-    .workspace { position: relative; height: calc(100vh - 56px); display: flex;
-                 align-items: flex-start; justify-content: center; gap: 18px;
-                 padding: 14px 20px 16px; }
-
-    /* 宽度 = min(72vw, (100vh - 150px) * 16 / 9)，写成只含 + 的等价式 */
-    .stage-column { flex: 0 0 auto; width: min(72vw, calc(177.78vh - 266.67px));
-                    display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-
-    .stage-frame { position: relative; width: 100%; aspect-ratio: 16 / 9;
-                   overflow: hidden; background: var(--stage); border-radius: 14px;
-                   box-shadow: 0 14px 34px rgba(11, 20, 26, .2), 0 2px 6px rgba(11, 20, 26, .14); }
-    .stage-frame > canvas { display: block; width: 100%; height: 100%; }
-
-    .legend { display: flex; align-items: center; justify-content: center; gap: 18px;
-              padding: 7px 12px; background: var(--card); border: 1px solid var(--line);
-              border-radius: 10px; font-size: 12px; color: var(--muted);
-              white-space: nowrap; overflow: hidden; }
-    .lg { display: inline-flex; align-items: center; gap: 6px; }
-    .sw { display: inline-block; width: 16px; height: 3px; border-radius: 2px;
-          background: var(--ink); flex: 0 0 auto; }
-    .sw.dot { width: 9px; height: 9px; border-radius: 50%; border: 0; }
-    .sw.pos { background: #ff3b30; }
-    .sw.neg { background: #3558ff; }
-    .sw.track { background: #22c55e; }
-    .sw.force { background: #e0a800; }
-    .sw.field { height: 8px; background: repeating-linear-gradient(90deg, #9aa7b8 0 4px, transparent 4px 8px); }
-
-    /* —— 右侧参数卡：白底、圆角 12、细边框 —— */
-    .panel { flex: 0 0 auto; width: 280px; padding: 14px; background: var(--card);
-             border: 1px solid var(--line); border-radius: 12px;
-             box-shadow: 0 1px 2px rgba(22, 35, 43, .04);
-             max-height: calc(100vh - 86px); overflow-y: auto; }
-    .group + .group { margin-top: 14px; }
-    .group-label { margin: 0 0 8px; color: #7c8d97; font-size: 12px; letter-spacing: .04em; }
-
-    .scene-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .scene-btn { height: 30px; padding: 0 4px; border: 1px solid #dfe6ea; border-radius: 8px;
-                 background: var(--card); color: #33454f; font-family: inherit;
-                 font-size: 12px; cursor: pointer; white-space: nowrap; }
-    .scene-btn:hover { background: #f7f9fa; border-color: #d3dce2; }
-    .scene-btn.active { background: var(--ink); border-color: var(--ink); color: #ffffff;
-                        font-weight: 700; }
-
-    .row { display: flex; justify-content: space-between; align-items: baseline;
-           gap: 8px; margin-top: 9px; color: var(--muted); font-size: 11.5px; }
-    .row b { color: var(--ink); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-    input[type="range"] { display: block; width: 100%; height: 16px; margin: 4px 0 0;
-                          accent-color: var(--accent); background: transparent; cursor: pointer; }
-
-    .toggles { display: grid; gap: 2px; }
-    .toggle { display: flex; align-items: center; gap: 7px; padding: 3px 0;
-              color: #33454f; font-size: 12px; line-height: 1.3; cursor: pointer;
-              user-select: none; }
-    .toggle input { width: 14px; height: 14px; margin: 0; flex: 0 0 auto;
-                    accent-color: var(--accent); }
-
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-               margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef2f4; }
-    .primary-btn { height: 32px; border: 1px solid #d8e0e5; border-radius: 8px;
-                   background: var(--card); color: var(--ink); font-family: inherit;
-                   font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .primary-btn:hover { background: #f7f9fa; }
-    .primary-btn.active { background: var(--ink); border-color: var(--ink); color: #ffffff; }
-
-    /* —— 「?」抽屉：白卡，覆盖在参数卡的位置上 —— */
-    .drawer { position: absolute; z-index: 30; right: 20px; top: 14px; width: 300px;
-              max-height: calc(100% - 30px); overflow-y: auto; padding: 16px 18px;
-              background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-              box-shadow: 0 22px 48px -12px rgba(22, 35, 43, .28), 0 2px 6px rgba(22, 35, 43, .06); }
-    .drawer[hidden] { display: none; }
-    .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .drawer-head h2 { margin: 0; font-size: 13px; font-weight: 700; }
-    .drawer-close { width: 26px; height: 26px; padding: 0; border: 1px solid var(--line);
-                    border-radius: 7px; background: var(--card); color: var(--muted);
-                    font-size: 16px; line-height: 1; cursor: pointer; }
-    .drawer-close:hover { background: #f4f6f8; color: var(--ink); }
-    .drawer h3 { margin: 14px 0 4px; color: #7c8d97; font-size: 12px;
-                 font-weight: 600; letter-spacing: .04em; }
-    .drawer-head + h3 { margin-top: 2px; }
-    .drawer p, .drawer li { color: #4a5f6a; font-size: 12.5px; line-height: 1.6; }
-    .drawer p { margin: 4px 0; }
-    .drawer ul { margin: 4px 0; padding-left: 16px; }
-    .drawer li { margin: 3px 0; }
-    .drawer .dim { color: #8a9aa3; font-size: 11.5px; }
-    .metric-value { font-weight: 700; color: var(--ink); }
-    .metric-value.positive { color: var(--positive); }
-    .metric-value.negative { color: var(--negative); }
-    .metric-value.neutral { color: var(--accent); }
-    .value-note { font-variant-numeric: tabular-nums; color: var(--ink); }
-
-    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-    @media (max-width: 1200px) {
-      .topbar { padding: 0 16px; gap: 12px; }
-      .workspace { padding: 12px 16px 14px; gap: 14px; }
-      .panel { width: 240px; padding: 12px; }
-      .drawer { right: 16px; top: 12px; width: 270px; max-height: calc(100% - 26px); }
-      .ro-item { padding: 3px 9px; }
-      .legend { gap: 14px; }
-    }
-
-    /* 窄而高的视口：画布让出参数卡宽度，避免右侧被裁 */
-    @media (min-width: 981px) and (max-width: 1180px) {
-      .stage-column { width: min(calc(100vw - 306px), calc(177.78vh - 266.67px)); }
-    }
-
-    @media (max-width: 980px) {
-      html, body { height: auto; overflow: auto; }
-      .topbar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 8px 14px; gap: 8px 12px; }
-      .readout { order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
-      .top-actions { margin-left: auto; }
-      .workspace { height: auto; min-height: calc(100vh - 56px); flex-direction: column;
-                   align-items: center; padding: 12px; }
-      .stage-column { width: min(92vw, 720px); }
-      .panel { width: min(92vw, 360px); max-height: none; }
-      .drawer { right: 12px; top: 12px; width: min(92vw, 340px); max-height: 70vh; }
-      .legend { white-space: normal; text-align: center; }
-    }
-  </style>
+[hidden]{display:none!important}
+.observation{margin:0 0 2px;padding:0 2px;font-size:15px;color:#405965;font-weight:500}
+.panel-title{font-size:15px;margin:0 0 5px;font-weight:650}.panel-intro{font-size:12px;color:var(--muted);margin:0 0 20px}
+.playback-note{font-size:12px;color:#6d818c;margin-left:6px}.analysis-tools{margin-top:20px!important}.analysis-tools>summary{font-size:13px;padding:2px 0;color:#4a6674}.analysis-tools[open]>summary{font-weight:600}.advanced-section{margin-top:16px}.advanced-section .rate{justify-content:space-between}.advanced-section>button{font-size:12px}.advanced-section.compare{padding-top:14px}.status{margin-top:16px!important}
+@media(min-width:981px){.stage-frame{max-height:calc(100vh - 222px)}.panel{max-height:calc(100vh - 84px);overflow:auto}.stage-frame canvas{position:absolute;inset:0}}
+@media(max-width:980px){.panel{display:block;max-width:440px;width:100%;justify-self:center}.group+.group{margin-top:16px}}
+@media(max-width:540px){.observation{font-size:13px}.playback-note{font-size:11px;margin-left:0}.transport{gap:6px}.transport .spacer{display:none}.zoom{margin-left:auto}.zoom span{min-width:32px}.zoom button{width:27px}.panel-intro{margin-bottom:16px}}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <h1 class="brand">洛伦兹力与圆周运动</h1>
-
-    <div class="readout" aria-label="实时读数">
-      <span class="ro-item"><span class="ro-k">绕行</span><b id="stageDirection">逆时针</b></span>
-      <span class="ro-item"><span class="ro-k">r</span><b id="radiusValue">10.42 cm</b></span>
-      <span class="ro-item"><span class="ro-k">T</span><b id="periodValue">655.0 ns</b></span>
-      <span class="ro-item"><span class="ro-k">F</span><b id="forceTop">1.60×10<sup>-14</sup> N</b></span>
+<header class="topbar">
+  <h1 class="brand">洛伦兹力与圆周运动</h1>
+  <div class="readout" aria-label="当前模型读数">
+    <span class="ro-item"><span class="ro-k">半径 r</span><b id="radiusValue">—</b></span>
+    <span class="ro-item"><span class="ro-k">周期 T</span><b id="periodValue">—</b></span>
+  </div>
+  <button class="round" id="moreBtn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="模型说明与观察问题">?</button>
+</header>
+<main class="workspace">
+  <div class="stage-column">
+    <p class="observation">观察：运动过程中，速度方向和受力方向怎样变化？</p>
+    <div class="stage-frame"><canvas id="lorentzCanvas" width="960" height="540" role="img" aria-label="粒子从固定起点向右出发，显示已走轨迹、速度与洛伦兹力"></canvas></div>
+    <div class="transport" aria-label="运动与视图控制">
+      <button class="primary" id="playBtn" type="button" aria-pressed="false">播放</button>
+      <button id="resetBtn" type="button" title="保持当前参数与对照轨迹，回到起点">重新开始</button>
+      <span class="playback-note" id="playbackNote">慢放：1 s 对应 200 ns</span>
+      <span class="spacer"></span>
+      <div class="zoom"><button id="zoomOut" type="button" aria-label="缩小视图">−</button><span id="zoomValue">100%</span><button id="zoomIn" type="button" aria-label="放大视图">＋</button><button id="fitView" class="fit-view" type="button">适合视图</button></div>
     </div>
-
-    <div class="top-actions">
-      <button type="button" class="top-btn round" id="moreBtn" aria-expanded="false" aria-controls="drawer" aria-label="说明与课堂问题">?</button>
-    </div>
-  </header>
-
-  <main class="workspace">
-    <div class="stage-column">
-      <div class="stage-frame">
-        <canvas id="lorentzCanvas" width="960" height="540"></canvas>
-      </div>
-
-      <div class="legend" id="legend" aria-label="图例">
-        <span class="lg"><i class="sw dot pos"></i>正电荷</span>
-        <span class="lg"><i class="sw dot neg"></i>负电荷</span>
-        <span class="lg"><i class="sw track"></i>速度 v 与轨迹</span>
-        <span class="lg"><i class="sw force"></i>洛伦兹力 F</span>
-        <span class="lg"><i class="sw field"></i>磁场 × 向里 / · 向外</span>
-      </div>
-    </div>
-
-    <aside class="panel" id="ctrlPanel" aria-label="场景与参数">
-      <div class="group">
-        <p class="group-label">场景</p>
-        <div class="scene-row" role="group" aria-label="电荷电性">
-          <button type="button" class="scene-btn charge-btn active" data-sign="1" aria-pressed="true">正电荷 +</button>
-          <button type="button" class="scene-btn charge-btn" data-sign="-1" aria-pressed="false">负电荷 −</button>
-        </div>
-      </div>
-
-      <div class="group">
-        <p class="group-label">磁场</p>
-        <div class="scene-row" role="group" aria-label="磁场方向">
-          <button type="button" class="scene-btn field-btn active" data-into="1" aria-pressed="true">× 向里</button>
-          <button type="button" class="scene-btn field-btn" data-into="0" aria-pressed="false">· 向外</button>
-        </div>
-        <div class="row"><label for="bSlider">磁感应强度 B</label><b id="bValue">100 mT</b></div>
-        <input id="bSlider" type="range" min="20" max="300" value="100" step="5" aria-label="磁感应强度 B" />
-      </div>
-
-      <div class="group">
-        <p class="group-label">粒子</p>
-        <div class="row"><label for="vSlider">速率 v</label><b id="vValue">1.00×10<sup>6</sup> m/s</b></div>
-        <input id="vSlider" type="range" min="0.5" max="4" value="1" step="0.1" aria-label="速率 v" />
-
-        <div class="row"><label for="qSlider">电荷量 |q|</label><b id="qValue">1 e</b></div>
-        <input id="qSlider" type="range" min="1" max="3" value="1" step="1" aria-label="电荷量" />
-
-        <div class="row"><label for="mSlider">质量 m</label><b id="mValue">1.67×10<sup>-27</sup> kg</b></div>
-        <input id="mSlider" type="range" min="0.5" max="6" value="1.67" step="0.01" aria-label="质量 m" />
-      </div>
-
-      <div class="group">
-        <p class="group-label">显示</p>
-        <div class="toggles">
-          <label class="toggle"><input type="checkbox" id="showVectors" checked /><span>速度 v 与洛伦兹力 F</span></label>
-          <label class="toggle"><input type="checkbox" id="showCircle" checked /><span>圆心与半径</span></label>
-        </div>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="primary-btn" id="playBtn">播放</button>
-        <button type="button" class="primary-btn" id="resetBtn">重置</button>
-      </div>
-    </aside>
-
-    <section class="drawer" id="drawer" hidden aria-label="说明与课堂问题">
-      <div class="drawer-head">
-        <h2>说明</h2>
-        <button type="button" class="drawer-close" id="drawerClose" aria-label="关闭说明">×</button>
-      </div>
-
-      <h3>结论</h3>
-      <p>洛伦兹力始终指向圆心、不做功，粒子做匀速圆周运动：r = mv/(qB)，T = 2πm/(qB)。</p>
-
-      <h3>当前情境</h3>
-      <p>粒子 <b class="metric-value positive" id="stageParticle">正电荷</b>　磁场 <span id="stageField">× 向里</span>　状态 <span id="stageStatus">暂停</span></p>
-      <p>绕行：<b class="metric-value neutral" id="bendValue">逆时针</b></p>
-      <p id="bendNote">正电荷 + B 向里：v 向右时 F 向上，轨迹逆时针。</p>
-
-      <h3>读数与公式</h3>
-      <p class="value-note" id="radiusNote">r = mv/(qB)</p>
-      <p class="value-note" id="periodNote">T = 2πm/(qB)</p>
-      <p class="value-note"><span id="forceValue">1.60×10⁻¹⁴ N</span></p>
-      <p id="forceNote">F = qvB·sinθ，θ = 90°，v ⟂ B，方向始终指向圆心</p>
-
-      <h3>模型假设</h3>
-      <p>匀强磁场充满整个区域，忽略重力与相对论效应，v 与 B 垂直（θ = 90°）。界面显示 m/s、mT、cm、ns/μs。质量范围 0.5~6.0×10⁻²⁷ kg，对应质子与常见离子（不含电子）。</p>
-      <p>画面上力箭头长度按 √F 缩放，只表示方向与相对大小，F 的数值以读数为准。</p>
-
-      <h3>课堂观察</h3>
-      <ul>
-        <li>只改变速率 v（保持其他不变），半径 r 怎样变化？周期 T 变不变？由此说明 T 与 v 是否有关。</li>
-        <li>把 B 反向（× → ·）或把电荷换成负电荷，洛伦兹力方向和轨迹绕行方向怎样改变？两者为什么总是相反？</li>
-        <li>若把 B 和 |q| 同时变为原来的 2 倍，先猜一猜 r 与 T 各变多少，再动手验证。</li>
-      </ul>
-
-      <h3>画面说明</h3>
-      <p>画面比例会随半径自动换挡，比较半径大小时请对照左上角标尺与 r 读数；粒子始终做匀速圆周运动，洛伦兹力不做功。</p>
-      <p class="dim">快捷键：空格 播放/暂停 · R 重置 · ? 说明 · Esc 关闭说明</p>
-    </section>
-  </main>
-
-  <script>
-    (function () {
-      "use strict";
-
-      const canvas = document.getElementById("lorentzCanvas");
-      const ctx = canvas.getContext("2d");
-
-      // 逻辑画布 = 原 canvas.width / height，坐标、图形、字号一律不变；
-      // 位图尺寸 = CSS 尺寸 × 设备像素比，由 syncBackingStore() 每帧同步。
-      const LW = 960;
-      const LH = 540;
-      const CW = LW;
-      const CH = LH;
-
-      function syncBackingStore() {
-        const r = canvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 3);
-        const w = Math.max(1, Math.round(r.width * dpr));
-        const h = Math.max(1, Math.round(r.height * dpr));
-        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      }
-
-      // 每个绘制入口的第一行：先把映射设好，之后一律用逻辑坐标画
-      function beginFrame() {
-        syncBackingStore();
-        ctx.setTransform(canvas.width / LW, 0, 0, canvas.height / LH, 0, 0);
-      }
-
-      // 指针一律换算成逻辑坐标，禁止再用 canvas.width / rect.width
-      function toLogical(e) {
-        const r = canvas.getBoundingClientRect();
-        return { x: (e.clientX - r.left) * (LW / r.width),
-                 y: (e.clientY - r.top) * (LH / r.height) };
-      }
-
-      const E_CHARGE = 1.602e-19;      // 元电荷 / C
-      const M_UNIT = 1e-27;            // 质量单位 / kg
-      const F_REF = 1.6e-14;           // 力箭头长度的参考值 / N
-      const PERIOD_VISUAL = 3.2;       // 一个周期在画面上约占 3.2 s
-      const CENTER = { x: 468, y: 296 };
-      const PX_LADDER = [204800, 102400, 51200, 25600, 12800, 6400, 3200, 1600, 800, 400, 200, 100, 50, 25];
-
-      const controls = {
-        bSlider: document.getElementById("bSlider"),
-        vSlider: document.getElementById("vSlider"),
-        qSlider: document.getElementById("qSlider"),
-        mSlider: document.getElementById("mSlider"),
-        showVectors: document.getElementById("showVectors"),
-        showCircle: document.getElementById("showCircle"),
-        playBtn: document.getElementById("playBtn"),
-        resetBtn: document.getElementById("resetBtn"),
-        chargeButtons: Array.from(document.querySelectorAll(".charge-btn")),
-        fieldButtons: Array.from(document.querySelectorAll(".field-btn"))
-      };
-
-      const output = {
-        bValue: document.getElementById("bValue"),
-        vValue: document.getElementById("vValue"),
-        qValue: document.getElementById("qValue"),
-        mValue: document.getElementById("mValue"),
-        stageParticle: document.getElementById("stageParticle"),
-        stageField: document.getElementById("stageField"),
-        stageDirection: document.getElementById("stageDirection"),
-        stageStatus: document.getElementById("stageStatus"),
-        radiusValue: document.getElementById("radiusValue"),
-        radiusNote: document.getElementById("radiusNote"),
-        periodValue: document.getElementById("periodValue"),
-        periodNote: document.getElementById("periodNote"),
-        forceTop: document.getElementById("forceTop"),
-        forceValue: document.getElementById("forceValue"),
-        forceNote: document.getElementById("forceNote"),
-        bendValue: document.getElementById("bendValue"),
-        bendNote: document.getElementById("bendNote")
-      };
-
-      const state = {
-        bmT: 100,        // 磁感应强度 / mT
-        vM: 1.0,         // 速率 / (10^6 m/s)
-        qe: 1,           // 电荷量大小 / e
-        sign: 1,         // 电荷电性
-        mU: 1.67,        // 质量 / (10^-27 kg)
-        intoPage: true,  // 磁场是否垂直纸面向里
-        playing: false,
-        phase: 0         // 自入射点起已转过的圆心角 / rad
-      };
-
-      function clamp(value, lo, hi) {
-        return Math.min(hi, Math.max(lo, value));
-      }
-
-      // 物理模型：SI 单位，v ⟂ B，忽略重力，非相对论
-      function derived() {
-        const B = state.bmT * 1e-3;
-        const v = state.vM * 1e6;
-        const qAbs = state.qe * E_CHARGE;
-        const q = state.sign * qAbs;
-        const m = state.mU * M_UNIT;
-        const bz = state.intoPage ? -B : B;   // z 轴指向纸外（观察者）
-        const r = m * v / (qAbs * B);
-        const T = 2 * Math.PI * m / (qAbs * B);
-        const F = qAbs * v * B;               // sinθ = 1
-        const omega = -q * bz / m;            // 有符号角速度，正值为逆时针
-        return { B: B, v: v, q: q, qAbs: qAbs, m: m, bz: bz, r: r, T: T, F: F, omega: omega };
-      }
-
-      // F = q v × B，其中 v = (vx, vy, 0)，B = (0, 0, bz)
-      function lorentz(q, vx, vy, bz) {
-        return { x: q * vy * bz, y: -q * vx * bz };
-      }
-
-      function geometry() {
-        const d = derived();
-        let pxPerM = PX_LADDER[PX_LADDER.length - 1];
-        for (let i = 0; i < PX_LADDER.length; i += 1) {
-          if (2 * d.r * PX_LADDER[i] <= 376) { pxPerM = PX_LADDER[i]; break; }
-        }
-
-        const dir = d.omega >= 0 ? 1 : -1;                  // +1 逆时针，-1 顺时针
-        const theta0 = dir > 0 ? -Math.PI / 2 : Math.PI / 2; // 入射点：速度沿 +x
-        const theta = theta0 + dir * state.phase;
-
-        const radiusPx = d.r * pxPerM;
-        const point = {
-          x: CENTER.x + radiusPx * Math.cos(theta),
-          y: CENTER.y - radiusPx * Math.sin(theta)
-        };
-
-        const ux = Math.cos(theta);
-        const uy = Math.sin(theta);
-        const tx = -uy * dir;   // 速度方向（世界坐标，y 向上）
-        const ty = ux * dir;
-        const force = lorentz(d.q, tx * d.v, ty * d.v, d.bz);
-        const fMag = Math.hypot(force.x, force.y);
-        const fx = fMag > 0 ? force.x / fMag : 0;
-        const fy = fMag > 0 ? force.y / fMag : 0;
-
-        return {
-          d: d, pxPerM: pxPerM, dir: dir, theta0: theta0, theta: theta,
-          radiusPx: radiusPx, point: point, tx: tx, ty: ty, fx: fx, fy: fy
-        };
-      }
-
-      // ---------- 数值格式 ----------
-      function fmtLength(r) {
-        if (r >= 1) return (r).toFixed(2) + " m";
-        if (r >= 0.01) return (r * 100).toFixed(2) + " cm";
-        return (r * 1000).toFixed(2) + " mm";
-      }
-
-      function fmtTime(t) {
-        if (t <= 0) return "0";
-        if (t >= 1e-3) return (t * 1e3).toFixed(2) + " ms";
-        if (t >= 1e-6) return (t * 1e6).toFixed(2) + " μs";
-        if (t >= 1e-9) return (t * 1e9).toFixed(1) + " ns";
-        return (t * 1e12).toFixed(1) + " ps";
-      }
-
-      function sciHTML(value, digits) {
-        const n = digits || 2;
-        if (!isFinite(value) || value === 0) return "0";
-        let exp = Math.floor(Math.log10(Math.abs(value)));
-        let mant = value / Math.pow(10, exp);
-        if (Math.abs(Number(mant.toFixed(n))) >= 10) { mant /= 10; exp += 1; }
-        return mant.toFixed(n) + "×10<sup>" + exp + "</sup>";
-      }
-
-      // ---------- 绘图工具 ----------
-      function roundRectPath(x, y, w, h, r) {
-        const rr = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + rr, y);
-        ctx.arcTo(x + w, y, x + w, y + h, rr);
-        ctx.arcTo(x + w, y + h, x, y + h, rr);
-        ctx.arcTo(x, y + h, x, y, rr);
-        ctx.arcTo(x, y, x + w, y, rr);
-        ctx.closePath();
-      }
-
-      function chip(text, x, y, color, align, font) {
-        const f = font || "bold 18px \"Microsoft YaHei\", Arial";
-        ctx.save();
-        ctx.font = f;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        const w = ctx.measureText(text).width;
-        const padX = 9;
-        const h = 27;
-        let left = x - w / 2;
-        if (align === "left") left = x;
-        else if (align === "right") left = x - w;
-        ctx.fillStyle = "rgba(8, 10, 14, 0.66)";
-        roundRectPath(left - padX, y - h / 2, w + padX * 2, h, 7);
-        ctx.fill();
-        ctx.fillStyle = color;
-        ctx.fillText(text, left, y + 1);
-        ctx.restore();
-      }
-
-      function drawArrow(x1, y1, x2, y2, color, width, headLength) {
-        const angle = Math.atan2(y2 - y1, x2 - x1);
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = width;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x2 - headLength * Math.cos(angle - Math.PI / 7), y2 - headLength * Math.sin(angle - Math.PI / 7));
-        ctx.lineTo(x2 - headLength * Math.cos(angle + Math.PI / 7), y2 - headLength * Math.sin(angle + Math.PI / 7));
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // ---------- 画面元素 ----------
-      function drawFieldSymbols() {
-        ctx.save();
-        ctx.strokeStyle = "rgba(203, 213, 225, 0.30)";
-        ctx.fillStyle = "rgba(203, 213, 225, 0.30)";
-        ctx.lineWidth = 2;
-        for (let y = 44; y <= CH - 34; y += 54) {
-          for (let x = 42; x <= CW - 34; x += 60) {
-            if (state.intoPage) {
-              const s = 5;
-              ctx.beginPath();
-              ctx.moveTo(x - s, y - s);
-              ctx.lineTo(x + s, y + s);
-              ctx.moveTo(x + s, y - s);
-              ctx.lineTo(x - s, y + s);
-              ctx.stroke();
-            } else {
-              ctx.beginPath();
-              ctx.arc(x, y, 3.4, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
-        ctx.restore();
-      }
-
-      function drawOrbit(g) {
-        const R = g.radiusPx;
-        if (R < 2) return;
-        ctx.save();
-        ctx.strokeStyle = "rgba(34, 197, 94, 0.34)";
-        ctx.lineWidth = 3;
-        ctx.setLineDash([10, 9]);
-        ctx.beginPath();
-        ctx.arc(CENTER.x, CENTER.y, R, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        const span = Math.min(state.phase, Math.PI * 2);
-        if (span > 0.004) {
-          const steps = Math.max(2, Math.ceil(span / 0.035));
-          ctx.strokeStyle = "#22c55e";
-          ctx.lineWidth = 5;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          for (let i = 0; i <= steps; i += 1) {
-            const ang = g.theta0 + g.dir * span * (i / steps);
-            const px = CENTER.x + R * Math.cos(ang);
-            const py = CENTER.y - R * Math.sin(ang);
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      function drawCenterAndRadius(g) {
-        if (!controls.showCircle.checked) return;
-        const p = g.point;
-
-        ctx.save();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([7, 7]);
-        ctx.beginPath();
-        ctx.moveTo(CENTER.x, CENTER.y);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(CENTER.x, CENTER.y, 7, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(CENTER.x - 13, CENTER.y);
-        ctx.lineTo(CENTER.x + 13, CENTER.y);
-        ctx.moveTo(CENTER.x, CENTER.y - 13);
-        ctx.lineTo(CENTER.x, CENTER.y + 13);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 19px \"Microsoft YaHei\", Arial";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText("O", CENTER.x + 17, CENTER.y - 17);
-
-        const mx = (CENTER.x + p.x) / 2;
-        const my = (CENTER.y + p.y) / 2;
-        const ox = -g.tx * 26;
-        const oy = g.ty * 26;
-        chip("r = " + fmtLength(g.d.r), mx + ox, my + oy, "#ffffff", "center", "bold 17px \"Microsoft YaHei\", Arial");
-      }
-
-      function drawVectors(g) {
-        if (!controls.showVectors.checked) return;
-        const p = g.point;
-        const d = g.d;
-
-        const vLen = 82;
-        drawArrow(p.x, p.y, p.x + g.tx * vLen, p.y - g.ty * vLen, "#22c55e", 4.5, 15);
-        chip("v", p.x + g.tx * (vLen + 20), p.y - g.ty * (vLen + 20), "#4ade80", "center", "bold 19px \"Microsoft YaHei\", Arial");
-
-        const fLen = clamp(76 * Math.sqrt(d.F / F_REF), 48, 132);
-        drawArrow(p.x, p.y, p.x + g.fx * fLen, p.y - g.fy * fLen, "#ffd166", 4.5, 15);
-        chip("F", p.x + g.fx * (fLen * 0.62) + g.tx * 22, p.y - g.fy * (fLen * 0.62) - g.ty * 22, "#ffd166", "center", "bold 19px \"Microsoft YaHei\", Arial");
-      }
-
-      function drawParticle(g) {
-        const p = g.point;
-        const color = state.sign > 0 ? "#ff3b30" : "#3558ff";
-        ctx.save();
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 16;
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 20px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(state.sign > 0 ? "+" : "–", p.x, p.y + 1);
-        ctx.restore();
-      }
-
-      function drawScaleBar(pxPerM) {
-        const candidates = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5];
-        let best = candidates[0];
-        for (let i = 0; i < candidates.length; i += 1) {
-          if (candidates[i] * pxPerM <= 150) best = candidates[i];
-        }
-        const lenPx = best * pxPerM;
-        const x0 = 28;
-        const y0 = 78;
-        ctx.save();
-        ctx.strokeStyle = "rgba(203, 213, 225, 0.9)";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x0 + lenPx, y0);
-        ctx.moveTo(x0, y0 - 7);
-        ctx.lineTo(x0, y0 + 7);
-        ctx.moveTo(x0 + lenPx, y0 - 7);
-        ctx.lineTo(x0 + lenPx, y0 + 7);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(203, 213, 225, 0.95)";
-        ctx.font = "bold 17px \"Microsoft YaHei\", Arial";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        const label = best >= 1 ? best + " m" : (best * 100 >= 1 ? Math.round(best * 100) + " cm" : Math.round(best * 1000) + " mm");
-        ctx.fillText(label, x0, y0 + 22);
-        ctx.restore();
-      }
-
-      // 画布内只留时间/圈数标注与标尺，说明文字都在顶栏读数与「?」抽屉里。
-      function drawHud(g) {
-        const tPhys = state.phase / Math.abs(g.d.omega);
-        const laps = Math.floor(state.phase / (Math.PI * 2));
-        chip("t = " + fmtTime(tPhys) + " · 已绕 " + laps + " 圈", CW / 2, 34, "#cbd5e1", "center");
-        drawScaleBar(g.pxPerM);
-      }
-
-      // ---------- 读数 ----------
-      function updateOutputs(g) {
-        const d = g.d;
-        output.bValue.innerHTML = state.bmT + " mT";
-        output.vValue.innerHTML = state.vM.toFixed(2) + "×10<sup>6</sup> m/s";
-        output.qValue.innerHTML = state.qe + " e";
-        output.mValue.innerHTML = state.mU.toFixed(2) + "×10<sup>-27</sup> kg";
-
-        output.stageParticle.textContent = state.sign > 0 ? "正电荷" : "负电荷";
-        output.stageParticle.className = "metric-value " + (state.sign > 0 ? "positive" : "negative");
-        output.stageField.textContent = state.intoPage ? "× 向里" : "· 向外";
-        output.stageDirection.textContent = g.dir > 0 ? "逆时针" : "顺时针";
-        output.stageStatus.textContent = state.playing ? "播放中" : "暂停";
-
-        output.radiusValue.textContent = fmtLength(d.r);
-        output.radiusNote.innerHTML = "r = mv/(qB) = " + sciHTML(d.r, 2) + " m";
-
-        output.periodValue.textContent = fmtTime(d.T);
-        output.periodNote.innerHTML = "T = 2πm/(qB) = " + sciHTML(d.T, 2) + " s，与 v 无关";
-
-        output.forceTop.innerHTML = sciHTML(d.F, 2) + " N";
-        output.forceValue.innerHTML = sciHTML(d.F, 2) + " N";
-        output.forceNote.innerHTML = "F = qvB·sinθ，θ = 90°，v ⟂ B，方向始终指向圆心";
-
-        output.bendValue.textContent = g.dir > 0 ? "逆时针" : "顺时针";
-        if (state.sign > 0) {
-          output.bendNote.textContent = state.intoPage
-            ? "正电荷 + B 向里：v 向右时 F 向上，轨迹逆时针。"
-            : "正电荷 + B 向外：v 向右时 F 向下，轨迹顺时针。";
-        } else {
-          output.bendNote.textContent = state.intoPage
-            ? "负电荷 + B 向里：v 向右时 F 向下，轨迹顺时针。"
-            : "负电荷 + B 向外：v 向右时 F 向上，轨迹逆时针。";
-        }
-      }
-
-      function render() {
-        const g = geometry();
-        beginFrame();
-        ctx.clearRect(0, 0, CW, CH);
-        ctx.fillStyle = "#080a0e";
-        ctx.fillRect(0, 0, CW, CH);
-
-        drawFieldSymbols();
-        drawOrbit(g);
-        drawCenterAndRadius(g);
-        drawVectors(g);
-        drawParticle(g);
-        drawHud(g);
-        updateOutputs(g);
-      }
-
-      // ---------- 播放控制 ----------
-      // state.phase 记录“自入射点起转过的圆心角大小”，恒为非负；
-      // 绕行方向统一由 geometry() 中的 dir = sign(omega) 决定，只能乘一次。
-      let lastTs = 0;
-      let lastDpr = window.devicePixelRatio || 1;
-      function loop(ts) {
-        if (lastTs === 0) lastTs = ts;
-        const dt = Math.min(0.05, (ts - lastTs) / 1000);
-        lastTs = ts;
-        // 系统缩放变化时即使暂停也要重设位图并重画（DPR 变化不一定伴随 resize 事件）
-        const dpr = window.devicePixelRatio || 1;
-        const dprChanged = dpr !== lastDpr;
-        lastDpr = dpr;
-        if (state.playing) {
-          state.phase += (Math.PI * 2 / PERIOD_VISUAL) * dt;
-          render();
-        } else if (dprChanged) {
-          render();
-        }
-        requestAnimationFrame(loop);
-      }
-
-      controls.bSlider.addEventListener("input", function () {
-        state.bmT = Number(controls.bSlider.value);
-        render();
-      });
-      controls.vSlider.addEventListener("input", function () {
-        state.vM = Number(controls.vSlider.value);
-        render();
-      });
-      controls.qSlider.addEventListener("input", function () {
-        state.qe = Number(controls.qSlider.value);
-        render();
-      });
-      controls.mSlider.addEventListener("input", function () {
-        state.mU = Number(controls.mSlider.value);
-        render();
-      });
-      controls.showVectors.addEventListener("change", render);
-      controls.showCircle.addEventListener("change", render);
-
-      controls.chargeButtons.forEach(function (button) {
-        button.addEventListener("click", function (event) {
-          state.sign = Number(button.dataset.sign);
-          state.phase = 0;   // 入射点固定在速度沿 +x 处，换电性后从入射点重新开始
-          controls.chargeButtons.forEach(function (btn) {
-            const on = btn === button;
-            btn.classList.toggle("active", on);
-            btn.setAttribute("aria-pressed", String(on));
-          });
-          // 鼠标点选后释放焦点，空格仍然用于播放/暂停；键盘激活（detail = 0）保留焦点
-          if (event.detail > 0) button.blur();
-          render();
-        });
-      });
-
-      controls.fieldButtons.forEach(function (button) {
-        button.addEventListener("click", function (event) {
-          state.intoPage = button.dataset.into === "1";
-          state.phase = 0;   // 磁场反向同样回到入射点，避免相位与 theta0 不匹配造成跳位
-          controls.fieldButtons.forEach(function (btn) {
-            const on = btn === button;
-            btn.classList.toggle("active", on);
-            btn.setAttribute("aria-pressed", String(on));
-          });
-          if (event.detail > 0) button.blur();
-          render();
-        });
-      });
-
-      controls.playBtn.addEventListener("click", function (event) {
-        state.playing = !state.playing;
-        controls.playBtn.textContent = state.playing ? "暂停" : "播放";
-        controls.playBtn.classList.toggle("active", state.playing);
-        if (event.detail > 0) controls.playBtn.blur();
-        render();
-      });
-
-      controls.resetBtn.addEventListener("click", function (event) {
-        state.phase = 0;
-        state.playing = false;
-        controls.playBtn.textContent = "播放";
-        controls.playBtn.classList.remove("active");
-        if (event.detail > 0) controls.resetBtn.blur();
-        render();
-      });
-
-      window.addEventListener("resize", render);
-
-      /* ---------- 外壳：说明抽屉 / 快捷键（不涉及物理逻辑） ---------- */
-      const drawer = document.getElementById("drawer");
-      const moreBtn = document.getElementById("moreBtn");
-      const drawerClose = document.getElementById("drawerClose");
-
-      function setDrawerOpen(open) {
-        drawer.hidden = !open;
-        moreBtn.setAttribute("aria-expanded", String(open));
-        if (open) drawerClose.focus();
-      }
-
-      moreBtn.addEventListener("click", function (event) {
-        setDrawerOpen(drawer.hidden);
-        if (event.detail > 0 && drawer.hidden) moreBtn.blur();
-      });
-      drawerClose.addEventListener("click", function () { setDrawerOpen(false); moreBtn.focus(); });
-
-      document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-          if (!drawer.hidden) { setDrawerOpen(false); moreBtn.focus(); }
-          return;
-        }
-        if (event.ctrlKey || event.metaKey || event.altKey) return;
-        const el = event.target;
-        const tag = el && el.tagName;
-        if (event.key === " " || event.code === "Space") {
-          // 空格 = 播放/暂停；焦点在控件上时让浏览器保留原生行为。
-          if (["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A", "SUMMARY"].includes(tag)) return;
-          event.preventDefault();
-          controls.playBtn.click();
-          return;
-        }
-        const typing = tag === "TEXTAREA" || tag === "SELECT"
-          || (tag === "INPUT" && ["text", "number", "search", "email", "url", "password", "tel"].includes(el.type));
-        if (typing) return;
-        const key = event.key.toLowerCase();
-        if (key === "r") { event.preventDefault(); controls.resetBtn.click(); }
-        else if (event.key === "?" || (event.key === "/" && event.shiftKey)) { event.preventDefault(); setDrawerOpen(drawer.hidden); }
-      });
-
-      setDrawerOpen(false);
-
-      // 初值来自 HTML，保证滑杆与状态一致
-      state.bmT = Number(controls.bSlider.value);
-      state.vM = Number(controls.vSlider.value);
-      state.qe = Number(controls.qSlider.value);
-      state.mU = Number(controls.mSlider.value);
-
-      render();
-      requestAnimationFrame(loop);
-    })();
-  </script>
+    <div class="legend" aria-label="图例"><span class="lg"><i class="sw"></i>已走轨迹</span><span class="lg"><i class="sw v"></i>速度 v</span><span class="lg"><i class="sw force"></i>洛伦兹力 F</span><span id="referenceLegend" class="lg" hidden><i class="sw ghost"></i>保留轨迹</span></div>
+  </div>
+  <aside class="panel" aria-label="初始条件与显示选项">
+    <h2 class="panel-title">改变条件，看运动</h2>
+    <p class="panel-intro">每次只改变一个量，再点击播放。</p>
+    <div class="group"><p class="group-label">电荷电性</p><div class="scene-row" role="group" aria-label="电荷电性"><button class="scene-btn charge-btn active" data-sign="1" aria-pressed="true" type="button">正电荷 ＋</button><button class="scene-btn charge-btn" data-sign="-1" aria-pressed="false" type="button">负电荷 −</button></div></div>
+    <div class="group"><p class="group-label">磁场</p><div class="scene-row" role="group" aria-label="磁场方向"><button class="scene-btn field-btn active" data-into="1" aria-pressed="true" type="button">× 垂直纸面向里</button><button class="scene-btn field-btn" data-into="0" aria-pressed="false" type="button">· 垂直纸面向外</button></div><div class="row"><label for="bSlider">磁感应强度 B</label><b id="bValue"></b></div><input id="bSlider" type="range" min="0" max="300" step="5" value="100" aria-label="磁感应强度 B，单位 mT"></div>
+    <div class="group"><div class="row"><label for="vSlider">初速度 v₀</label><b id="vValue"></b></div><input id="vSlider" type="range" min="0.5" max="4" step="0.1" value="1" aria-label="初速度，单位百万米每秒"></div>
+    <details id="analysisTools" class="group analysis-tools">
+      <summary>展开分析工具</summary>
+      <p class="note">需要逐步查看、保留轨迹或调整慢放时再展开。</p>
+      <div class="advanced-section"><p class="group-label">逐步观察</p><button id="stepBtn" type="button" title="暂停并前进 25 ns">单步 +25 ns</button></div>
+    <div class="advanced-section"><p class="group-label">显示</p><label class="toggle"><input id="showVectors" type="checkbox" checked>速度 v 与洛伦兹力 F</label><label class="toggle"><input id="showHistory" type="checkbox">速度留影</label><label class="toggle"><input id="showCircle" type="checkbox">圆心、半径与参考圆</label></div>
+    <div class="advanced-section compare"><div class="scene-row"><button id="saveTrack" type="button" disabled>保留已走轨迹</button><button id="clearTrack" type="button" disabled>清除对照</button></div><p id="compareNote" class="note">先播放或单步，再保留轨迹；改变一个参数进行比较。</p></div>
+      <div class="advanced-section"><label class="rate" for="timeRate">慢放<select id="timeRate" aria-label="每播放一秒推进的物理时间"><option value="25">1 s ↔ 25 ns</option><option value="100">1 s ↔ 100 ns</option><option value="200" selected>1 s ↔ 200 ns</option><option value="400">1 s ↔ 400 ns</option></select></label></div>
+    <div class="advanced-section"><p class="group-label">粒子参数</p><div class="row"><label for="qSlider">电荷量大小 |q|</label><b id="qValue"></b></div><input id="qSlider" type="range" min="1" max="3" step="1" value="1"><div class="row"><label for="mSlider">质量 m</label><b id="mValue"></b></div><input id="mSlider" type="range" min="0.5" max="6" step="0.01" value="1.67"><p class="note">质量与电荷独立设置，不指定真实粒子种类。</p></div>
+    </details>
+    <div id="status" class="group status" role="status" aria-live="polite">点击播放，先看粒子如何偏转。</div>
+  </aside>
+  <section id="drawer" class="drawer" hidden aria-label="模型说明与观察问题">
+    <div class="drawer-head"><h2>模型与观察</h2><button class="drawer-close" id="drawerClose" type="button" aria-label="关闭说明">×</button></div>
+    <h3>当前读数</h3><p>绕行：<b id="directionValue">—</b>　力的大小：<b id="forceValue">—</b></p>
+    <h3>从受力看运动</h3><p>先点击播放，观察速度与受力方向；改变 B 或初速度后，再播放比较。需要单步、留影或保留轨迹时，展开右侧“分析工具”。速度留影用于比较同一次运动中不同时刻的速度；圆心与参考圆可在观察轨迹后开启。</p>
+    <h3>物理模型</h3><p>以实验室为参考系，x 轴向右、y 轴向上、z 轴垂直纸面向外。理想粒子从固定起点沿 +x 方向出发。磁场均匀、静止且充满空间，忽略重力、其他力、辐射与相对论效应；非零磁场下 v ⟂ B。</p><p>F = |q|vB；r = mv/(|q|B)；T = 2πm/(|q|B)。q 为带符号电荷，|q| 为电荷量大小。洛伦兹力 F = q(v × B) 始终垂直于速度，不做功。</p><p>B = 0 时，粒子做匀速直线运动，F = 0，不显示圆心、半径及周期。</p>
+    <h3>比较方式</h3><p>改变初始条件会暂停并回到起点，表示开始一次新的运动。用“−／＋”手动缩放，或用“适合视图”一次显示完整圆周和已保留的轨迹。零磁场时适配已走过的直线段。改变参数时保持视图比例，便于比较。</p><p>默认每播放 1 s 推进 200 ns，倍率不随 B、v₀、|q| 或 m 自动改变。单步固定推进 25 ns；周期较短时可选择更慢的播放倍率。</p><p>“保留已走轨迹”只保存已走过的部分，不提前补成完整圆。重新开始保留当前参数、视图和对照；清除对照需单独点击。</p>
+    <h3>箭头与留影</h3><p>速度箭头长度与速率成正比，独立于轨迹缩放；同一次运动中的速度箭头等长。力箭头仅表示方向，大小以 F 读数为准；直角标记表示 F ⟂ v。</p><p>圆周运动每 T/8 留下一支速度箭头，最多显示最近 7 个历史位置；零场时每 50 ns 留影。不同参数下的留影间隔可能不同，比较周期应使用物理时间读数和固定慢放倍率。</p>
+    <h3>观察问题</h3><ul><li>打开速度留影：哪些量保持不变？哪些方向持续改变？</li><li>保留轨迹后，只将初速度加倍：半径和周期怎样变化？再单独将 B 加倍呢？</li><li>只反转电荷符号或磁场方向，偏转怎样变化？将 B 调为零又会怎样？</li></ul>
+    <p class="dim">空格：播放／暂停；R：重新开始；→：单步；?：说明；Esc：关闭说明。<br>资源版本：2.1 · 2026-12-08</p>
+  </section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const E = 1.602e-19, TAU = 2*Math.PI, STEP = 25e-9, BASE_SCALE = 900;
+  const $ = id => document.getElementById(id);
+  const canvas=$('lorentzCanvas'), ctx=canvas.getContext('2d');
+  // SI model, independent of rendering. Positive omega means counterclockwise.
+  function derive(p) {
+    if (![p.m,p.q,p.bz,p.v0].every(Number.isFinite) || p.m<=0 || p.v0<0) throw new RangeError('Invalid SI parameters');
+    const omega=-p.q*p.bz/p.m, curved=omega!==0 && p.v0!==0;
+    return {omega,curved,r:curved?p.v0/Math.abs(omega):Infinity,T:omega!==0?TAU/Math.abs(omega):Infinity,F:Math.abs(p.q*p.bz)*p.v0,cy:curved?p.v0/omega:0};
+  }
+  function sample(p,t) {
+    if (!Number.isFinite(t)||t<0) throw new RangeError('Invalid physical time');
+    const d=derive(p), a=d.omega*t;
+    const sinc=Math.abs(a)<1e-5?1-a*a/6+a**4/120:Math.sin(a)/a;
+    const cosc=Math.abs(a)<1e-5?a/2-a**3/24+a**5/720:2*Math.sin(a/2)**2/a;
+    const vx=p.v0*Math.cos(a),vy=p.v0*Math.sin(a);
+    return {x:p.v0*t*sinc,y:p.v0*t*cosc,vx,vy,fx:p.q*vy*p.bz,fy:-p.q*vx*p.bz};
+  }
+  const state={sign:1,into:true,t:0,playing:false,scale:BASE_SCALE,rate:200e-9,reference:null};
+  function parameters(){return {q:state.sign*Number($('qSlider').value)*E,m:Number($('mSlider').value)*1e-27,bz:(state.into?-1:1)*Number($('bSlider').value)*1e-3,v0:Number($('vSlider').value)*1e6};}
+  let W=960,H=540,origin={x:460.8,y:286.2},pixelsPerM=BASE_SCALE,lastTs=null;
+  function projection(){const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,3);const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}W=Math.max(560,Math.min(960,r.width));H=W*r.height/r.width;origin={x:W*.48,y:H*.53};pixelsPerM=state.scale*W/960;ctx.setTransform(w/W,0,0,h/H,0,0);}
+  function screen(p){return {x:origin.x+p.x*pixelsPerM,y:origin.y-p.y*pixelsPerM};}
+  const time=t=>t>=1e-6?(t*1e6).toFixed(2)+' μs':(t*1e9).toFixed(1)+' ns';
+  const length=r=>r>=1?r.toFixed(2)+' m':r>=.01?(r*100).toFixed(2)+' cm':(r*1000).toFixed(2)+' mm';
+  const scientific=x=>{if(x===0)return '0';const n=Math.floor(Math.log10(Math.abs(x)));return (x/10**n).toFixed(2)+'×10<sup>'+n+'</sup>';};
+  function label(text,x,y,color='#dce7ec',align='center',size=17){ctx.save();ctx.font='600 '+size+'px "Microsoft YaHei",sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#0b141a';ctx.lineJoin='round';ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();}
+  function arrow(x,y,dx,dy,color,width=3,alpha=1){const l=Math.hypot(dx,dy);if(l<.1)return;const ux=dx/l,uy=dy/l,head=Math.min(10,l*.35);ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-head*ux+head*.45*uy,y+dy-head*uy-head*.45*ux);ctx.lineTo(x+dx-head*ux-head*.45*uy,y+dy-head*uy+head*.45*ux);ctx.closePath();ctx.fill();ctx.restore();}
+  function drawField(p){ctx.save();ctx.strokeStyle=ctx.fillStyle='#94a8b42b';ctx.lineWidth=1.5;if(p.bz!==0){for(let y=64;y<H-24;y+=52)for(let x=30;x<W-12;x+=58){ctx.beginPath();if(p.bz<0){ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x-4,y+4);ctx.lineTo(x+4,y-4);ctx.stroke();}else{ctx.arc(x,y,2.5,0,TAU);ctx.fill();}}}ctx.restore();label(p.bz===0?'B = 0':p.bz<0?'×  B 向里':'·  B 向外',24,27,'#a0b5bf','left',16);}
+  function drawTrack(p,t,color,dashed=false){if(t<=0)return;const d=derive(p),end=d.curved?Math.min(t,d.T):t;const n=d.curved?Math.max(2,Math.ceil(Math.abs(d.omega*end)/.025)):1;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=dashed?2:3.2;ctx.lineCap='round';if(dashed)ctx.setLineDash([8,7]);ctx.beginPath();for(let i=0;i<=n;i++){const a=screen(sample(p,end*i/n));if(i===0)ctx.moveTo(a.x,a.y);else ctx.lineTo(a.x,a.y);}ctx.stroke();ctx.restore();}
+  function drawCircle(p,d,at){if(!$('showCircle').checked||!d.curved)return;const c=screen({x:0,y:d.cy}),r=d.r*pixelsPerM;ctx.save();ctx.strokeStyle='#e5edf83d';ctx.lineWidth=1.5;ctx.setLineDash([7,7]);ctx.beginPath();ctx.arc(c.x,c.y,r,0,TAU);ctx.stroke();ctx.strokeStyle='#e5edf87a';ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(at.x,at.y);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#e5edf8';ctx.beginPath();ctx.moveTo(c.x-7,c.y);ctx.lineTo(c.x+7,c.y);ctx.moveTo(c.x,c.y-7);ctx.lineTo(c.x,c.y+7);ctx.stroke();ctx.restore();label('O',c.x-14,c.y-13,'#e5edf8','right',17);label('r = '+length(d.r),c.x+r+20,c.y,'#dce7ec','left',15);}
+  function drawHistory(p,d){if(!$('showHistory').checked||state.t===0)return;const interval=d.curved?d.T/8:50e-9;const last=Math.ceil(state.t/interval-1e-9)-1;for(let i=Math.max(0,last-6);i<=last;i++){const s=sample(p,i*interval),at=screen(s);ctx.save();ctx.fillStyle='#b9e8d988';ctx.beginPath();ctx.arc(at.x,at.y,3,0,TAU);ctx.fill();ctx.restore();arrow(at.x,at.y,s.vx/1e6*50,-s.vy/1e6*50,'#8bb9ab',2,.7);}}
+  function drawVectors(s,at,d){if(!$('showVectors').checked)return;const vx=s.vx/1e6*50,vy=-s.vy/1e6*50;arrow(at.x,at.y,vx,vy,'#74e8c2',3.4);const vl=Math.hypot(vx,vy);if(vl>0)label('v',at.x+vx+vx/vl*13,at.y+vy+vy/vl*13,'#74e8c2','center',18);if(d.F>0){const fx=s.fx/d.F,fy=-s.fy/d.F;arrow(at.x,at.y,fx*64,fy*64,'#ffd166',3.4);label('F',at.x+fx*79,at.y+fy*79,'#ffd166','center',18);if(vl>0){const ux=vx/vl,uy=vy/vl,k=21;ctx.save();ctx.strokeStyle='#d8e2e8aa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(at.x+ux*k,at.y+uy*k);ctx.lineTo(at.x+(ux+fx)*k,at.y+(uy+fy)*k);ctx.lineTo(at.x+fx*k,at.y+fy*k);ctx.stroke();ctx.restore();}}}
+  function drawParticle(at){ctx.save();ctx.fillStyle=state.sign>0?'#ff473d':'#4775ff';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(at.x,at.y,12,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 19px Arial';ctx.fillText(state.sign>0?'+':'−',at.x,at.y+1);ctx.restore();}
+  function drawStart(){ctx.save();ctx.strokeStyle='#cbd5e170';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(origin.x,origin.y,7,0,TAU);ctx.stroke();ctx.restore();label('起点 · v₀ →',origin.x-18,origin.y+26,'#9eb0b9','right',14);}
+  function scaleBar(){const target=90/pixelsPerM,decade=10**Math.floor(Math.log10(target));let m=decade;for(const n of [1,2,5,10])if(n*decade<=target)m=n*decade;const l=m*pixelsPerM;ctx.save();ctx.strokeStyle='#b5c6ce';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(25,H-30);ctx.lineTo(25+l,H-30);ctx.moveTo(25,H-35);ctx.lineTo(25,H-25);ctx.moveTo(25+l,H-35);ctx.lineTo(25+l,H-25);ctx.stroke();ctx.restore();label(length(m),25,H-49,'#b5c6ce','left',15);}
+  function trackBounds(p, t) {
+    const d = derive(p);
+    if (!d.curved) return {minX: 0, maxX: p.v0 * t, minY: 0, maxY: 0};
+    if (t >= d.T) {
+      return {minX: -d.r, maxX: d.r, minY: Math.min(0, 2 * d.cy), maxY: Math.max(0, 2 * d.cy)};
+    }
+
+    const angle = d.omega * t;
+    const quarterTurn = Math.PI / 2;
+    const angles = [0, angle];
+    const first = Math.ceil(Math.min(0, angle) / quarterTurn);
+    const last = Math.floor(Math.max(0, angle) / quarterTurn);
+    for (let k = first; k <= last; k++) angles.push(k * quarterTurn);
+    const xs = angles.map(a => p.v0 / d.omega * Math.sin(a));
+    const ys = angles.map(a => p.v0 / d.omega * (1 - Math.cos(a)));
+    return {minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys)};
+  }
+
+  function viewScaleLimit(p, t) {
+    const {minX, maxX, minY, maxY} = trackBounds(p, t);
+    return 960 / W * Math.min(
+      (origin.x - 24) / Math.abs(minX),
+      (W - 24 - origin.x) / maxX,
+      (origin.y - Math.min(55, H * .2)) / maxY,
+      (H - Math.min(60, H * .2) - origin.y) / Math.abs(minY)
+    );
+  }
+
+  function fitView() {
+    projection();
+    const p = parameters();
+    const d = derive(p);
+    const currentLimit = viewScaleLimit(p, d.curved ? d.T : state.t);
+    const referenceLimit = state.reference
+      ? viewScaleLimit(state.reference.p, state.reference.t)
+      : Infinity;
+    const limit = Math.min(currentLimit, referenceLimit);
+    state.scale = Number.isFinite(limit) ? Math.min(BASE_SCALE * 8, limit * .98) : BASE_SCALE;
+    render();
+  }
+  function updateReadouts(p,d){$('directionValue').textContent=d.curved?(d.omega>0?'逆时针':'顺时针'):'直线';$('radiusValue').textContent=d.curved?length(d.r):'—';$('periodValue').textContent=d.curved?time(d.T):'—';$('forceValue').innerHTML=scientific(d.F)+' N';$('bValue').textContent=$('bSlider').value+' mT';$('vValue').innerHTML=(p.v0/1e6).toFixed(2)+'×10<sup>6</sup> m/s';$('qValue').textContent=$('qSlider').value+' e';$('mValue').innerHTML=Number($('mSlider').value).toFixed(2)+'×10<sup>−27</sup> kg';$('referenceLegend').hidden=!state.reference;$('playbackNote').textContent='慢放：1 s 对应 '+Math.round(state.rate*1e9)+' ns';$('saveTrack').disabled=state.t===0;$('clearTrack').disabled=!state.reference;$('zoomValue').textContent=(state.scale/BASE_SCALE*100).toLocaleString('zh-CN',{maximumSignificantDigits:3})+'%';$('zoomIn').disabled=state.scale>=BASE_SCALE*8-1e-8;$('playBtn').textContent=state.playing?'暂停':'播放';$('playBtn').setAttribute('aria-pressed',String(state.playing));}
+  function render(){projection();const p=parameters(),d=derive(p),s=sample(p,state.t),at=screen(s);ctx.clearRect(0,0,W,H);ctx.fillStyle='#0b141a';ctx.fillRect(0,0,W,H);drawField(p);if(state.reference)drawTrack(state.reference.p,state.reference.t,'#97a6b5',true);drawCircle(p,d,at);drawTrack(p,state.t,'#22c55e');drawStart();drawHistory(p,d);drawVectors(s,at,d);drawParticle(at);scaleBar();label('t = '+time(state.t),W*.57,27,'#dce7ec','center',17);if(W>650)label(d.curved?'已绕 '+Math.floor((state.t/d.T)+1e-10)+' 圈':'匀速直线',W-22,27,'#9eb0b9','right',15);const clipped=state.scale>viewScaleLimit(p,$('showCircle').checked&&d.curved?d.T:state.t)||(state.reference&&state.scale>viewScaleLimit(state.reference.p,state.reference.t));if(clipped)label('轨迹超出视图 · 点击「适合视图」',W/2,H-24,'#ffc782','center',16);updateReadouts(p,d);canvas.setAttribute('aria-label','物理时间 '+time(state.t)+'；'+(d.curved?(d.omega>0?'逆时针':'顺时针')+'圆周运动':'匀速直线运动')+'；'+(state.playing?'播放中':'暂停'));}
+  function announce(text){$('status').textContent=text;}
+  function restart(message='已回到起点，点击播放重新观察。'){state.t=0;state.playing=false;lastTs=null;announce(message);render();}
+  function setPlaying(on){state.playing=on;lastTs=null;announce(on?'观察绿色速度箭头与黄色力箭头。':'已暂停，可比较此时速度与力的方向。');render();}
+  function advance(dt){if(!Number.isFinite(dt)||dt<0)throw new RangeError('Invalid elapsed time');state.t+=dt*state.rate;}
+  function loop(ts){if(state.playing){if(lastTs!==null)advance(Math.max(0,(ts-lastTs)/1000));render();}lastTs=ts;requestAnimationFrame(loop);}
+  // When the page is hidden, pause instead of silently skipping physical time.
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.playing){setPlaying(false);announce('页面已切换，运动已暂停。');}});
+  ['bSlider','vSlider','qSlider','mSlider'].forEach(id=>$(id).addEventListener('input',()=>restart('条件已改变；点击播放，观察轨迹变化。')));
+  document.querySelectorAll('.charge-btn').forEach(btn=>btn.addEventListener('click',()=>{state.sign=Number(btn.dataset.sign);document.querySelectorAll('.charge-btn').forEach(b=>{const on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});restart('电荷电性已切换；初速度仍向右。');}));
+  document.querySelectorAll('.field-btn').forEach(btn=>btn.addEventListener('click',()=>{state.into=btn.dataset.into==='1';document.querySelectorAll('.field-btn').forEach(b=>{const on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});restart('磁场方向已切换；初速度仍向右。');}));
+  ['showVectors','showHistory','showCircle'].forEach(id=>$(id).addEventListener('change',render));
+  $('playBtn').addEventListener('click',()=>setPlaying(!state.playing));
+  $('stepBtn').addEventListener('click',()=>{state.playing=false;lastTs=null;state.t+=STEP;announce('已前进 25 ns；物理时间 '+time(state.t)+'。');render();});
+  $('resetBtn').addEventListener('click',()=>restart());
+  $('zoomOut').addEventListener('click',()=>{state.scale=Math.max(BASE_SCALE*1e-12,state.scale/Math.SQRT2);render();});
+  $('zoomIn').addEventListener('click',()=>{state.scale=Math.min(BASE_SCALE*8,state.scale*Math.SQRT2);render();});
+  $('fitView').addEventListener('click',fitView);
+  $('timeRate').addEventListener('change',()=>{state.rate=Number($('timeRate').value)*1e-9;lastTs=null;announce('慢放倍率已手动修改；物理状态保持连续。');render();});
+  $('saveTrack').addEventListener('click',()=>{if(state.t===0)return;state.reference={p:{...parameters()},t:state.t};const p=state.reference.p;$('compareNote').textContent='灰线：'+(p.q>0?'正':'负')+'电荷，B = '+Math.round(Math.abs(p.bz)*1000)+' mT（'+(p.bz<0?'向里':p.bz>0?'向外':'零场')+'），v₀ = '+(p.v0/1e6).toFixed(1)+'×10⁶ m/s，|q| = '+(Math.abs(p.q)/E).toFixed(0)+' e，m = '+(p.m/1e-27).toFixed(2)+'×10⁻²⁷ kg；已走 '+time(state.t)+'。';announce('已保留当前轨迹；可改变一个参数作对照。');render();});
+  $('clearTrack').addEventListener('click',()=>{state.reference=null;$('compareNote').textContent='先播放或单步，再保留轨迹；改变一个参数进行比较。';announce('对照轨迹已清除。');render();});
+  function drawer(open){$('drawer').hidden=!open;$('moreBtn').setAttribute('aria-expanded',String(open));if(open)$('drawerClose').focus();}
+  $('moreBtn').addEventListener('click',()=>drawer($('drawer').hidden));$('drawerClose').addEventListener('click',()=>{drawer(false);$('moreBtn').focus();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden){drawer(false);$('moreBtn').focus();return;}if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;const el=e.target;if(el.isContentEditable||['INPUT','TEXTAREA','SELECT','BUTTON','SUMMARY','A'].includes(el.tagName))return;if(e.code==='Space'){e.preventDefault();$('playBtn').click();}else if(e.key.toLowerCase()==='r'){e.preventDefault();restart();}else if(e.key==='ArrowRight'){e.preventDefault();$('stepBtn').click();}else if(e.key==='?'){e.preventDefault();drawer($('drawer').hidden);}});
+  // Mouse interaction does not consume the following space-bar playback shortcut.
+  document.querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{if(e.detail>0&&!['moreBtn','drawerClose'].includes(b.id))b.blur();}));
+  new ResizeObserver(render).observe(canvas.parentElement);window.addEventListener('resize',render);
+  // Reproducible, read-only inspection plus pure SI calculations for verification.
+  window.lorentzModel=Object.freeze({version:'2.1',derive,sample,stepSeconds:STEP,inspect:()=>({p:parameters(),t:state.t,playing:state.playing,scale:state.scale,rate:state.rate,reference:state.reference?{p:{...state.reference.p},t:state.reference.t}:null,origin:{...origin},pixelsPerM})});
+  render();requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
+

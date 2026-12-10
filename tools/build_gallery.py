@@ -151,9 +151,13 @@ def card_html(r: dict, video: str | None) -> str:
                 f'<div class="thumb vid">{badge}'
                 f'<video controls preload="none" src="{esc(video)}"></video></div>'
             )
+            script_btn = (
+                f'<a class="btn btn-ghost" href="{esc(path)}" target="_blank" rel="noopener">查看脚本</a>'
+                if path.endswith(".py") else ''
+            )
             foot = (
                 f'<a class="btn" href="{esc(video)}" target="_blank" rel="noopener">播放视频 ↗</a>'
-                f'<a class="btn btn-ghost" href="{esc(path)}" target="_blank" rel="noopener">查看脚本</a>'
+                + script_btn
             )
         else:
             media = (
@@ -164,7 +168,8 @@ def card_html(r: dict, video: str | None) -> str:
             cmd = f"manim -pqh {fname} {scene}"
             foot = (
                 f'<button class="btn btn-ghost" data-copy="{esc(cmd)}">复制渲染命令</button>'
-                f'<a class="btn btn-ghost" href="{esc(path)}" target="_blank" rel="noopener">查看脚本</a>'
+                + (f'<a class="btn btn-ghost" href="{esc(path)}" target="_blank" rel="noopener">查看脚本</a>'
+                   if path.endswith(".py") else "")
             )
 
     return (

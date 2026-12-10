@@ -43,6 +43,8 @@
   .stats div{display:flex;justify-content:space-between;padding:2px 0}
   .stats b{color:var(--ink)}
   .warn{color:var(--amber);font-size:12px;min-height:18px}
+  .polarity-note{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+  @media(max-width:700px){body{overflow:auto;height:auto;min-height:100%}header{flex-wrap:wrap;gap:6px}main{flex-direction:column;flex:none}#stage{height:55vh;min-height:300px;flex:none}aside{width:100%;border-left:0;border-top:1px solid var(--line)}}
   .hint{position:absolute;left:14px;bottom:12px;color:#5f7183;font-size:12px}
 </style>
 </head>
@@ -65,8 +67,9 @@
       <p>参数</p>
       <div class="row"><span>加速电压 U₀</span><b id="vU0">1000 V</b></div>
       <input id="sU0" type="range" min="200" max="3000" step="50" value="1000">
-      <div class="row"><span>偏转电压 U</span><b id="vU">100 V</b></div>
+      <div class="row"><span>偏转电压 U（有正负）</span><b id="vU">100 V</b></div>
       <input id="sU" type="range" min="-400" max="400" step="10" value="100">
+      <div class="polarity-note">U = φ上 − φ下；红色为正，蓝色为负，灰色为等电势。仅跨过 0 V 时交换极性。<br><span id="polarityState"></span></div>
       <div class="row"><span>板长 L</span><b id="vL">6.0 cm</b></div>
       <input id="sL" type="range" min="2" max="10" step="0.5" value="6">
       <div class="row"><span>板距 d</span><b id="vD">2.0 cm</b></div>
@@ -101,10 +104,10 @@
       <p>实时量</p>
       <div class="stats">
         <div><span>v₀</span><b id="sV0">—</b></div>
-        <div><span>E = U/d</span><b id="sE">—</b></div>
-        <div><span>a = qE/m</span><b id="sA">—</b></div>
-        <div><span>t = L/v₀</span><b id="sT">—</b></div>
-        <div><span>出射 |y|</span><b id="sY">—</b></div>
+        <div><span>Eᵧ = −U/d（向上为正）</span><b id="sE">—</b></div>
+        <div><span>aᵧ = qEᵧ/m</span><b id="sA">—</b></div>
+        <div><span id="timeLabel">板内时间 t</span><b id="sT">—</b></div>
+        <div><span id="yLabel">出射 |y|</span><b id="sY">—</b></div>
         <div><span>tanθ = v_y/v₀</span><b id="sTan">—</b></div>
       </div>
       <p class="warn" id="warn"></p>
@@ -139,12 +142,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const p = PARTICLES[S.particle];
     const L = S.L / 100, d = S.d / 100;
     const v0 = Math.sqrt(2 * Math.abs(p.q) * S.U0 / p.m);
-    const E = S.U / d;                         // 场强大小
-    const Ey = -E;                             // 场强矢量的 y 分量：U>0 时场向下（−y）
+    const E = Math.abs(S.U) / d;                // 场强大小
+    const Ey = -S.U / d;                             // 场强矢量的 y 分量：U>0 时场向下（−y）
     const ay = p.q * Ey / p.m;                 // 加速度（含符号；+y 向上）
     const t = L / v0;
     const y = 0.5 * ay * t * t;                // 出射时 y 位移（m，+ 表示向上）
-    return { p, L, d, v0, E, Ey, a: ay, t, y };
+    const hit = Math.abs(y) >= d / 2;
+    const flightT = hit ? Math.sqrt(d / Math.abs(ay)) : t;
+    return { p, L, d, v0, E, Ey, a: ay, t, y, hit, flightT };
   }
 
   /* ---------------- 场景 ---------------- */
@@ -234,9 +239,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       return m;
     };
     // 偏转板：上板 y = +d/2（U>0 时为正），下板 y = -d/2
-    const topPos = S.U >= 0;
-    plate(ENTER_X, halfD, thick, topPos ? 0xff5d6c : 0x6b7cff, 0.42);
-    plate(ENTER_X, -halfD, thick, topPos ? 0x6b7cff : 0xff5d6c, 0.42);
+    const polarity = Math.sign(S.U);
+    const plateColor = (sign) => sign > 0 ? 0xff5d6c : sign < 0 ? 0x6b7cff : 0x8ea3b5;
+    plate(ENTER_X, halfD + thick / 2, thick, plateColor(polarity), 0.42);
+    plate(ENTER_X, -halfD - thick / 2, thick, plateColor(-polarity), 0.42);
 
     // 加速区：两块竖直极板（上下各一段，中间留孔），x = -9 与 -5
     const accH = 2.6, gapHalf = 0.5;
@@ -254,8 +260,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     });
 
     // 极板上的 +/- 标记
-    const plus = makeLabel("+", "#ff8d97", 0.9); plus.position.set(EXIT_X - 0.7, halfD + 0.8, 0); gLab.add(plus);
-    const minus = makeLabel("−", "#93a4ff", 0.9); minus.position.set(EXIT_X - 0.7, -halfD - 0.8, 0); gLab.add(minus);
+    [1, -1].forEach((side) => {
+      const sign = side * polarity;
+      const label = makeLabel(sign > 0 ? "+" : sign < 0 ? "−" : "0",
+        sign > 0 ? "#ff8d97" : sign < 0 ? "#93a4ff" : "#8ea3b5", 0.9);
+      label.name = side > 0 ? "topPolarity" : "bottomPolarity";
+      label.userData.sign = sign;
+      label.material.depthTest = false;
+      label.renderOrder = 10;
+      label.position.set(EXIT_X - 0.7, side * (halfD + 0.8), 0);
+      gLab.add(label);
+    });
   }
 
   function buildField() {
@@ -268,7 +283,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // 偏转区：竖直场线，铺满板间
     const nx = Math.max(3, Math.round(plateLen / 2.4));
     const nz = 3;
-    for (let i = 0; i <= nx; i++) {
+    for (let i = 0; M.Ey !== 0 && i <= nx; i++) {
       for (let k = 0; k <= nz; k++) {
         const x = ENTER_X + (plateLen * i) / nx;
         const z = (-2.2 + (4.4 * k) / nz);
@@ -346,9 +361,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       pts.push(new THREE.Vector3(startX + (enterX - startX) * u * u, 0, 0));
     }
     // 偏转段：抛物线
+    const endFraction = M.flightT / t;
     const yScale = 100;                        // m → cm
     for (let i = 1; i <= 60; i++) {
-      const u = i / 60;
+      const u = (i / 60) * endFraction;
       pts.push(new THREE.Vector3(enterX + Lcm * u, (y * yScale) * u * u, 0));
     }
     // 出板之后没有电场：沿出射速度直线飞到荧光屏
@@ -356,26 +372,40 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const SCREEN_X = exitX + 6.4;
     const yExit = y * 100;
     const yScreen = yExit + Math.sign(y || 1) * tanT0 * (SCREEN_X - exitX);
-    for (let i = 1; i <= 24; i++) {
+    for (let i = 1; !M.hit && i <= 24; i++) {
       const u = i / 24;
       pts.push(new THREE.Vector3(exitX + (SCREEN_X - exitX) * u, yExit + (yScreen - yExit) * u, 0));
     }
     PATH.pts = pts;
     PATH.screen = new THREE.Vector3(SCREEN_X, yScreen, 0);
-    if (hitSpot) { hitSpot.position.copy(PATH.screen); gPath.add(hitSpot); }
+    if (hitSpot && !M.hit) { hitSpot.position.copy(PATH.screen); gPath.add(hitSpot); }
     const curve = new THREE.CatmullRomCurve3(pts);
+    // 按弧长等距留出空隙，保留可投影的线宽；虚线不表示等时间位置。
+    const segments = 800, radialSegments = 8;
+    const geometry = new THREE.TubeGeometry(curve, segments, 0.055, radialSegments, false);
+    const indices = geometry.index.array, dashedIndices = [];
+    const length = curve.getLength(), dashLength = 0.34, gapLength = 0.20;
+    for (let i = 0; i < segments; i++) {
+      const distance = (i + 0.5) * length / segments;
+      if (distance % (dashLength + gapLength) < dashLength) {
+        const offset = i * radialSegments * 6;
+        for (let j = 0; j < radialSegments * 6; j++) dashedIndices.push(indices[offset + j]);
+      }
+    }
+    geometry.setIndex(dashedIndices);
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 160, 0.075, 8, false),
+      geometry,
       new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xcaa040,
         emissiveIntensity: 0.55, roughness: 0.4 })
     );
     gPath.add(tube);
 
     // 出射速度分解
-    const exit = pts[pts.length - 1];
+    const exit = new THREE.Vector3(exitX, yExit, 0);
     const vyDir = Math.sign(y) || 1;
     const tanT = Math.abs(2 * y / (Lcm / 100));     // tanθ = 2|y|/L
-    const vxLen = 2.6, vyLen = Math.max(0.3, Math.min(2.0, vxLen * tanT));
+    const vxLen = 2.6, vyLen = vxLen * tanT;
+    const beforeExitVectors = gVec.children.length;
     const ax = (arr) => { const a2 = arrow(exit, exit.clone().add(arr), 0xffffff, 0.06);
       if (a2) { a2.line.material.transparent = true; a2.line.material.opacity = 0.9; gVec.add(a2); } };
     ax(new THREE.Vector3(vxLen, 0, 0));
@@ -383,6 +413,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (vyA) gVec.add(vyA);
     const vA = arrow(exit, exit.clone().add(new THREE.Vector3(vxLen, vyDir * vyLen, 0)), 0xffffff, 0.05);
     if (vA) { vA.line.material.opacity = 0.55; gVec.add(vA); }
+
+    if (M.hit) {
+      gVec.children.slice(beforeExitVectors).forEach((obj) => gVec.remove(obj));
+    }
 
     // 入射速度 v₀：从入射点出发的水平箭头
     const v0A = arrow(new THREE.Vector3(enterX - 1.2, 0.55, 3.2),
@@ -429,7 +463,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       velArrow.position.copy(pts[i]);
       velArrow.setDirection(dirv.normalize());
     }
-    forceArrow.visible = document.getElementById("tForce").checked;
+    updateForce();
+  }
+
+  function updateForce() {
+    const x = particle.position.x;
+    const inAccelerator = x < ENTER_X_REF;
+    const inDeflector = x >= ENTER_X_REF && x < ENTER_X_REF + S.L &&
+      Math.abs(particle.position.y) < S.d / 2 - 1e-9;
+    forceArrow.visible = document.getElementById("tForce").checked &&
+      (inAccelerator || (inDeflector && M.a !== 0));
+    forceArrow.setDirection(inAccelerator ? new THREE.Vector3(1, 0, 0) :
+      new THREE.Vector3(0, Math.sign(M.a) || 1, 0));
   }
 
   /* ---------- 重建 ---------- */
@@ -437,7 +482,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     M = model();
     gLab.clear();
     buildPlates(); buildScreen(ENTER_X_REF + S.L); buildField(); buildPath();
-    setParticleAt(S.playing ? 0 : 1);
+    S.t = S.playing ? 0 : 1;
+    setParticleAt(S.t);
     updateHUD();
     applyView();
   }
@@ -446,7 +492,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     gField.visible = document.getElementById("tField").checked;
     gPath.visible = document.getElementById("tPath").checked;
     gVec.visible = document.getElementById("tVec").checked;
-    forceArrow.visible = document.getElementById("tForce").checked;
+    updateForce();
   }
 
   /* ---------- HUD ---------- */
@@ -459,19 +505,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     document.getElementById("cPart").textContent = p.label;
     document.getElementById("cV0").textContent = fmt(v0) + " m/s";
     document.getElementById("cY").textContent = (Math.abs(y) * 1000).toFixed(1) + " mm";
-    document.getElementById("cState").textContent = "运行中";
+    document.getElementById("cState").textContent = S.playing ? "运行中" : S.t < 1 ? "已暂停" : M.hit ? "已碰板" : "已到屏";
     document.getElementById("vU0").textContent = S.U0 + " V";
     document.getElementById("vU").textContent = (S.U > 0 ? "+" : "") + S.U + " V";
+    document.getElementById("polarityState").textContent = S.U > 0 ? "上板＋，下板－；电场向下" : S.U < 0 ? "上板－，下板＋；电场向上" : "两板等电势；偏转电场为零（0 表示零电势差）";
     document.getElementById("vL").textContent = S.L.toFixed(1) + " cm";
     document.getElementById("vD").textContent = S.d.toFixed(1) + " cm";
     document.getElementById("sV0").textContent = fmt(v0) + " m/s";
-    document.getElementById("sE").textContent = fmt(Math.abs(E)) + " V/m";
-    document.getElementById("sA").textContent = fmt(Math.abs(a)) + " m/s²";
-    document.getElementById("sT").textContent = (t * 1e9).toFixed(2) + " ns";
-    document.getElementById("sY").textContent = (Math.abs(y) * 1000).toFixed(2) + " mm";
-    document.getElementById("sTan").textContent = (Math.abs(a) * t / v0).toFixed(4);
-    const hit = Math.abs(y) > S.d / 200;
-    document.getElementById("warn").textContent = hit ? "⚠ 已打到极板（|y| > d/2）" : "";
+    document.getElementById("sE").textContent = fmt(M.Ey) + " V/m";
+    document.getElementById("sA").textContent = fmt(a) + " m/s²";
+    document.getElementById("sT").textContent = (M.flightT * 1e9).toFixed(2) + " ns";
+    document.getElementById("yLabel").textContent = M.hit ? "碰板 |y|" : "出射 |y|";
+    document.getElementById("sY").textContent = ((M.hit ? M.d / 2 : Math.abs(y)) * 1000).toFixed(2) + " mm";
+    document.getElementById("cY").textContent = document.getElementById("sY").textContent;
+    document.getElementById("sTan").textContent = M.hit ? "—（碰板，无出射）" : (a * t / v0).toFixed(4);
+    document.getElementById("warn").textContent = M.hit ? "⚠ 轨迹终止于极板，无出射粒子" : "";
   }
 
   /* ---------- 交互 ---------- */
@@ -510,18 +558,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const btnPlay = document.getElementById("btnPlay");
   btnPlay.onclick = () => {
-    if (S.playing) { S.playing = false; btnPlay.textContent = "播放"; return; }
-    S.playing = true; S.t0 = performance.now(); btnPlay.textContent = "暂停";
+    if (S.playing) { S.playing = false; btnPlay.textContent = "播放"; updateHUD(); return; }
+    if (S.t >= 1) S.t = 0;
+    S.playing = true; btnPlay.textContent = "暂停"; updateHUD();
   };
   document.getElementById("btnReset").onclick = () => {
-    S.playing = false; btnPlay.textContent = "播放"; setParticleAt(1);
+    S.playing = false; S.t = 0; btnPlay.textContent = "播放"; setParticleAt(0); updateHUD();
   };
 
   /* ---------- 渲染循环 ---------- */
   function onResize() {
     const w = stage.clientWidth || 800, h = stage.clientHeight || 600;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    camera.aspect = w / h;
+    camera.fov = 2 * Math.atan(Math.tan(42 * Math.PI / 360) * Math.max(1, 1.2 / camera.aspect)) * 180 / Math.PI;
+    camera.updateProjectionMatrix();
   }
   addEventListener("resize", onResize);
   if (window.ResizeObserver) new ResizeObserver(onResize).observe(stage);
@@ -531,7 +582,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const dt = (now - t0) / 1000; t0 = now;
     if (S.playing) {
       S.t += dt * 0.45;
-      if (S.t >= 1) { S.t = 1; S.playing = false; btnPlay.textContent = "播放"; }
+      if (S.t >= 1) { S.t = 1; S.playing = false; btnPlay.textContent = "播放"; updateHUD(); }
       setParticleAt(S.t);
     }
     renderer.render(scene, camera);

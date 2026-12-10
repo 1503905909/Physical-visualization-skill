@@ -1,6 +1,6 @@
 # 高中物理电磁学可视化
 
-本仓库提供两个 Codex skills，用于生成高中物理电磁学可视化教学资源，重点面向人教版高中物理必修第三册和选择性必修第二册。
+本仓库提供两个面向 AI 工具的 Skills，用于生成高中物理电磁学可视化教学资源，主要面向人教版高中物理必修第三册和选择性必修第二册（后续补充力学、热学、光学和近代物理等方面的教学资源）。
 
 ## 这两个 skills 是什么
 
@@ -13,22 +13,16 @@
 
 ## 怎么安装使用
 
-把 GitHub 链接发给 Codex 后Codex解析安装。更稳妥的方式是把具体 skill 路径安装到 Codex 的 skills 目录，安装后重启 Codex。
+使用支持 Skills 的 AI 工具。安装方式以所用工具的说明为准。
 
-如果 Codex 的界面支持从 GitHub 导入 skill，可以分别导入下面两个路径：
+如果工具支持从 GitHub 导入 Skills，可分别导入以下两个路径：
 
 ```text
 https://github.com/1503905909/Physical-visualization-skill/tree/main/.github/skills/physics-interactive-sim-lab
 https://github.com/1503905909/Physical-visualization-skill/tree/main/.github/skills/manim-physics-animator
 ```
 
-如果使用 Codex 的 skill 安装脚本，可以按这种形式安装：
-
-```bash
-install-skill-from-github.py --repo 1503905909/Physical-visualization-skill --path .github/skills/physics-interactive-sim-lab .github/skills/manim-physics-animator
-```
-
-安装后重启 Codex，然后在对话中用自然语言触发即可。
+安装完成后，可在对话中用自然语言提出教学资源需求。
 
 ## 典型用法
 
@@ -136,8 +130,8 @@ pip install manim
 本仓库服务于“生成式人工智能辅助高中物理电磁学可视化教学资源设计”的流程：
 
 1. 教师用自然语言提出教学需求。
-2. Codex 根据 skill 工作流生成代码。
+2. AI 工具根据 Skill 工作流生成代码。
 3. 在本地运行、预览、截图或渲染视频。
 4. 教师检查物理科学性和课堂可读性。
-5. Codex 根据反馈修改资源。
+5. AI 工具根据反馈修改资源。
 6. 形成可复用、可扩展的教学资源案例。

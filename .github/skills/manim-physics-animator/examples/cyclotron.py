@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""回旋加速器 · 50 秒讲解动画（16:9 / 1280×720）
+"""回旋加速器 · 课堂讲解动画（16:9）
 
 分镜表（先有什么、再有什么；3D 搭结构 → 2D 讲场与运动）：
 
@@ -38,8 +38,6 @@ ROOT = Path(__file__).resolve().parents[4]
 config.media_dir = str(ROOT / "build" / "videos" / "manim")
 config.frame_width = 14.222
 config.frame_height = 8.0
-config.pixel_width = 1280
-config.pixel_height = 720
 config.background_color = "#0a0f15"
 
 # ---------------------------------------------------------------- 视觉常量
@@ -153,7 +151,8 @@ def field_points_right(pieces, t):
     piece = piece_at(pieces, t)
     if piece["kind"] == "gap":
         return piece["side"] > 0
-    return not piece["right"]
+    # Hold the last accelerating direction inside a box; reverse at the next gap.
+    return piece["right"]
 
 
 def sqrt_of(inner):
@@ -231,6 +230,25 @@ def e_arrows_3d(to_right, ys=(-1.6, -0.55, 0.55, 1.6)):
     return grp
 
 
+def bind_electric_field(arrows, pieces, phase):
+    """Use the particle's phase for all field arrows, including paused/replayed motion."""
+    templates = {direction: e_arrows_3d(direction) for direction in (True, False)}
+
+    def update_field(group):
+        direction = field_points_right(pieces, phase.get_value())
+        if getattr(group, "_field_points_right", None) != direction:
+            # Preserve object identities so Manim does not retain old arrows in its static frame.
+            group.become(templates[direction])
+            for arrow, target in zip(group, templates[direction]):
+                arrow.start = target.get_start().copy()
+                arrow.end = target.end.copy()
+                arrow.direction = target.direction.copy()
+            group._field_points_right = direction
+
+    arrows.add_updater(update_field)
+    arrows.update()
+
+
 def b_arrows_3d(h=1.05):
     """B 竖直向下：与轨迹的逆时针旋向配套（正粒子、B 指向盒面里侧）。"""
     grp = VGroup()
@@ -290,23 +308,46 @@ class CyclotronScene(ThreeDScene):
     def construct(self):
         self.cap = None
         self.cues = []
+        self.qa_shots = []
         self.hint = VGroup()        # 06 才出现，先在收口页留个空占位
         self.hint_note = VGroup()
         self.pieces, self.total = build_pieces()
 
         self.beat_device()
+        self.capture_check("device")
         self.beat_gap_field()
+        self.capture_check("gap_field")
         self.beat_magnetic()
+        self.capture_check("magnetic")
         self.beat_top_down()
+        self.capture_check("top_down")
         self.beat_first_orbit()
+        self.capture_check("first_orbit")
         self.beat_accelerate()
+        self.capture_check("accelerate")
         self.beat_period()
+        self.capture_check("period")
         self.beat_summary()
+        self.capture_check("summary")
         self.write_srt()
+
+    def capture_check(self, name):
+        from PIL import Image
+        import json
+        qa = ROOT / "build" / "videos" / "manim" / "cyclotron_qa"
+        qa.mkdir(parents=True, exist_ok=True)
+        self.renderer.update_frame(self)
+        Image.fromarray(self.renderer.get_frame()).save(qa / (name + ".png"))
+        cap = self.cap
+        bounds = [float(cap.get_left()[0]),float(cap.get_right()[0]),float(cap.get_bottom()[1]),float(cap.get_top()[1])]
+        self.qa_shots.append(dict(name=name,time_s=float(self.renderer.time),caption_bounds=bounds))
+        (qa / "shots.json").write_text(json.dumps(self.qa_shots,ensure_ascii=False,indent=2),encoding="utf-8")
 
     # ------------------------------------------------------------ 画面文字
     def caption_box(self, text, size=31):
         label = cn(text, size, "#f4f8fc")
+        if label.width > 12.4:
+            label.scale_to_fit_width(12.4)
         bg = RoundedRectangle(width=label.width + 0.7, height=label.height + 0.32,
                               corner_radius=0.14, fill_color="#070c12", fill_opacity=0.86,
                               stroke_width=0)
@@ -322,7 +363,7 @@ class CyclotronScene(ThreeDScene):
         self.play(FadeIn(box, shift=UP * 0.08), run_time=0.18)
         self.cap = box
         self.cues.append((self.renderer.time, text))
-        self.wait(hold)
+        self.wait(max(hold, min(4.5, len(text) / 10)))
 
     def set_step(self, title_text, kicker="回旋加速器 · 选必二"):
         new = VGroup(cn(kicker, 19, MUTED), cn(title_text, 38, INK, BOLD)) \
@@ -346,8 +387,8 @@ class CyclotronScene(ThreeDScene):
         self.play(FadeIn(dev), run_time=0.7)
         self.begin_ambient_camera_rotation(rate=0.05)
 
-        self.say("回旋加速器 = 两个中空的半圆金属盒", 0.6)
-        self.say("中间留一条缝，粒子就在缝里被加速", 0.9)
+        self.say("这两个中空的半圆金属盒，叫作 D 形盒。", 0.6)
+        self.say("两个盒子之间留有窄缝，粒子经过这里时受到电场力的加速。", 0.9)
         self.stop_ambient_camera_rotation()
 
         self.grid, self.device = grid, dev
@@ -357,12 +398,12 @@ class CyclotronScene(ThreeDScene):
         e_arrows = e_arrows_3d(True)
         source = ac_source()
         self.play(FadeIn(e_arrows), FadeIn(source), run_time=0.8)
-        self.say("缝里加交变电压，缝内就有交变电场", 0.4)
+        self.say("给两个盒子接上交变电压，缝隙中的电场方向就会交替变化。", 0.4)
 
         ut, x_of = self.ut_panel()
         self.add_fixed_in_frame_mobjects(ut)
         self.play(FadeIn(ut, shift=UP * 0.12), run_time=0.6)
-        self.say("电压每半个周期翻一次向，电场跟着反向", 0.5)
+        self.say("每过半个周期，电压改变正负，缝隙中的电场也随之反向。", 0.5)
 
         flipped = e_arrows_3d(False)
         self.play(FadeOut(e_arrows), FadeIn(flipped), run_time=0.5)
@@ -375,13 +416,13 @@ class CyclotronScene(ThreeDScene):
     def beat_magnetic(self):
         bs = b_arrows_3d()
         self.play(FadeIn(bs), run_time=1.2)
-        self.say("整个装置处在与盒面垂直的匀强磁场中", 0.7)
-        self.say("磁场垂直盒面向下，正粒子在盒内偏转", 0.7)
+        self.say("整个装置放在匀强磁场中，磁场方向垂直于盒面。", 0.7)
+        self.say("图中磁场竖直向下，我们来看正电荷在盒内怎样运动。", 0.7)
         self.b_arrows = bs
 
     # ------------------------------------------------------------ 04 俯视（3D → 2D）
     def beat_top_down(self):
-        self.say("从上往下看：盒里只有磁场，缝里只有电场", 0.2)
+        self.say("从上面看，粒子在盒内受磁场力偏转，经过窄缝时由电场加速。", 0.2)
 
         marks = b_crosses()
         # 硬切到俯视：参考视频也是 3D 一镜、2D 一镜的切法，比连续转相机稳且快
@@ -406,15 +447,17 @@ class CyclotronScene(ThreeDScene):
         self.play(FadeIn(legend), run_time=0.4)
         self.legend = legend
 
-        self.say("磁场只改变方向、不做功；加速全靠电场", 0.7)
+        self.say("磁场力始终垂直于速度，只改变速度方向。粒子靠电场做功增加动能。", 0.7)
 
     # ------------------------------------------------------------ 05 第一圈
     def beat_first_orbit(self):
-        self.say("粒子从缝口由静止出发，先被电场加速", 0.2)
+        self.say("让正粒子从缝口由静止出发，先经过电场加速。", 0.2)
 
         mover = Dot(track_pos(self.pieces, 0.0), radius=0.12, color=POS).set_stroke("#ffffff", 2)
         trail = TracedPath(mover.get_center, stroke_color=PATH_C, stroke_width=5)
         phase = ValueTracker(0.0)
+        bind_electric_field(self.e_arrows, self.pieces, phase)
+        self.add(self.e_arrows)  # Keep the moving field ahead of the static-frame cache.
         mover.add_updater(lambda m: m.move_to(track_pos(self.pieces, phase.get_value())))
         self.add(trail, mover)
         self.play(FadeIn(mover), run_time=0.2)
@@ -423,7 +466,7 @@ class CyclotronScene(ThreeDScene):
         self.play(phase.animate.set_value(gap0["t0"] + gap0["dur"]),
                   run_time=0.8, rate_func=linear)
 
-        self.say("垂直进入盒内磁场，洛伦兹力指向圆心", 0.3)
+        self.say("进入盒内后，速度垂直于磁场，磁场力提供向心力。", 0.3)
         f = VGroup(mth("<i>r</i> =", 44), frac("<i>mv</i>", "<i>qB</i>", 40)) \
             .arrange(RIGHT, buff=0.16).move_to([4.55, 1.55, 0.0])
         self.add_fixed_in_frame_mobjects(f)
@@ -432,21 +475,21 @@ class CyclotronScene(ThreeDScene):
         arc0 = self.pieces[1]
         self.play(phase.animate.set_value(arc0["t0"] + arc0["dur"]),
                   run_time=1.7, rate_func=linear)
-        self.say("qvB = mv²/r，得 r = mv/(qB)，q 是电荷量大小", 1.2)
+        self.say("根据 qvB = mv²/r，就能求出轨道半径 r = mv/(qB)。", 1.2)
         # 原来这里写"半径只由速度决定"：v 与 B 同时变时 r 并不单由 v 决定，
         # 只有在同一粒子、B 不变的前提下 r 才随 v 增大。
-        self.say("同一粒子且 B 不变时，速度越大，轨道半径越大", 2.2)
+        self.say("对于同一种粒子，磁感应强度 B 不变，速率越大，轨道半径就越大。", 2.2)
 
         self.mover, self.trail, self.phase, self.f_r = mover, trail, phase, f
 
     # ------------------------------------------------------------ 06 加速
     def beat_accelerate(self):
-        self.say("回到缝口时电场刚好反向，再加速一次", 0.3)
+        self.say("粒子转过半圈回到缝口，电场已经反向，粒子再次受到加速。", 0.3)
 
         # n 必须在画面上交代清楚：从静止开始、每次过缝获得同样 qU 的累计加速次数
         hint = VGroup(mth("<i>r</i> ∝", 30, MUTED), sqrt_of(mth("<i>n</i>", 30, MUTED))) \
             .arrange(RIGHT, buff=0.12).move_to([4.50, 0.60, 0.0])
-        note = cn("n：累计加速次数", 18, MUTED).move_to([4.50, 0.10, 0.0])
+        note = cn("n 表示累计加速次数", 18, MUTED).move_to([4.50, 0.10, 0.0])
         self.add_fixed_in_frame_mobjects(hint, note)
         self.play(FadeIn(hint, shift=UP * 0.1), FadeIn(note, shift=UP * 0.1), run_time=0.5)
 
@@ -469,17 +512,18 @@ class CyclotronScene(ThreeDScene):
                   run_time=(self.total - self.phase.get_value()) * 0.62 / math.pi,
                   rate_func=linear)
         marks.clear_updaters()
-        self.say("每过一次缝，动能增加 qU（q 为电荷量大小）", 1.4)
-        self.say("从静止起累计加速 n 次，半径 r ∝ √n", 1.6)
+        self.say("每次过缝的加速电压都是 U，粒子的动能就增加 qU。", 1.4)
+        self.say("从静止开始，加速 n 次后，动能是 nqU，半径与 √n 成正比。", 1.6)
         self.marks, self.hint, self.hint_note = marks, hint, note
 
     # ------------------------------------------------------------ 07 周期
     def beat_period(self):
-        self.say("半径一次比一次大，但每半圈的时间相同", 1.4)
+        self.say("半径增大了，速率也增大了。粒子每转半圈，所用的时间仍然相同。", 1.4)
 
         f = VGroup(mth("<i>T</i> =", 44), frac("2π<i>m</i>", "<i>qB</i>", 40)) \
             .arrange(RIGHT, buff=0.16).move_to([4.55, -1.15, 0.0])
-        f2 = cn("半圈只有 T/2 = πm/(qB)", 21, MUTED).move_to([4.55, -1.95, 0.0])
+        f2 = VGroup(cn("半圈时间", 18, MUTED), MathTex(r"\frac{T}{2}=\frac{\pi m}{qB}", font_size=24, color=MUTED)) \
+            .arrange(RIGHT, buff=0.10).move_to([4.55, -1.95, 0.0])
         self.add_fixed_in_frame_mobjects(f, f2)
         self.play(FadeIn(f, shift=LEFT * 0.2), FadeIn(f2, shift=UP * 0.08), run_time=0.6)
 
@@ -508,20 +552,23 @@ class CyclotronScene(ThreeDScene):
         self.add(cursor)
 
         # 周期不变是有条件的：固定粒子 + 匀强磁场 + 非相对论
-        self.say("固定粒子、匀强磁场、不计相对论效应，周期才不变", 1.8)
-        self.say("T = 2πm/(qB) 与速度、半径都无关", 1.0)
+        self.say("用圆周长除以速率，周期 T = 2πr/v。再把半径公式代进去。", 1.8)
+        self.say("得到 T = 2πm/(qB)。对于同一种粒子，B 不变，周期就不变。", 1.0)
 
         # 再走最后一整圈：游标每一格、粒子每半圈，把"同步"直接演出来
         last_arcs = [p for p in self.pieces if p["kind"] == "arc"]
         self.trail.set_points(np.zeros((0, 3)))
         self.phase.set_value(last_arcs[-2]["t0"])
+        self.mover.update()
+        self.e_arrows.update()
         self.play(self.phase.animate.set_value(self.total), run_time=1.8, rate_func=linear)
-        self.say("电压半周期与半圈时间相等，翻转总卡在粒子回缝口", 1.6)
+        self.say("让交变电压的周期等于回旋周期，粒子每次过缝都能得到加速。", 1.6)
 
         self.cursor, self.f_t, self.f_t2 = cursor, f, f2
 
     # ------------------------------------------------------------ 08 收口
     def beat_summary(self):
+        self.e_arrows.clear_updaters()
         # 先把 3D 场景收掉，收口页只留字，读起来才干净
         self.play(FadeOut(VGroup(self.device, self.grid, self.b_crosses, self.labels,
                                  self.legend, self.e_arrows, self.source, self.marks,
@@ -533,28 +580,29 @@ class CyclotronScene(ThreeDScene):
         self.cursor.clear_updaters()
         self.remove_fixed_in_frame_mobjects(self.cursor)
         self.remove(self.cursor)
-        self.say("一句话：电场管加速，磁场管转弯", 0.3)
+        self.say("粒子在盒内转过半圈，再到缝隙中加速，这样反复运动，速率逐次增大。", 0.3)
 
         def row(color, label, markup):
             chip = RoundedRectangle(width=0.09, height=0.4, corner_radius=0.04,
                                     fill_color=color, fill_opacity=1, stroke_width=0)
-            return VGroup(chip, cn(label, 25, MUTED), mth(markup, 40, INK)) \
-                .arrange(RIGHT, buff=0.26, aligned_edge=DOWN)
+            equation = MathTex(markup, font_size=40, color=INK)
+            return VGroup(chip, cn(label, 25, MUTED), equation) \
+                .arrange(RIGHT, buff=0.26)
 
         rows = VGroup(
-            row(ACCEL, "电场加速（缝内）", "Δ<i>E</i><sub>k</sub> = <i>qU</i>"),
-            row(MAG, "磁场偏转（盒内）", "<i>r</i> = <i>mv</i>/(<i>qB</i>)"),
-            row(FIELD, "周期不变", "<i>T</i> = 2π<i>m</i>/(<i>qB</i>)"),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.38).move_to(UP * 0.45)
+            row(ACCEL, "电场加速（缝内）", r"\Delta E_k=qU"),
+            row(MAG, "磁场偏转（盒内）", r"r=\frac{mv}{qB}"),
+            row(FIELD, "周期不变", r"T=\frac{2\pi m}{qB}"),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.38).move_to(UP * 0.65)
         self.add_fixed_in_frame_mobjects(rows)
 
-        punch = cn("电加速 · 磁偏转 · 一圈一圈越转越快", 33, INK, BOLD) \
+        punch = cn("缝隙中加速，盒内做圆周运动", 33, INK, BOLD) \
             .next_to(rows, DOWN, buff=0.5)
         self.add_fixed_in_frame_mobjects(punch)
 
         notes = VGroup(
-            cn("粒子按正电荷处理，q 均为电荷量大小；洛伦兹力不做功", 20, MUTED),
-            cn("例：质子，B = 1.2 T，得 T ≈ 54.7 ns，半圈 ≈ 27.3 ns", 20, MUTED),
+            cn("正电荷 q > 0，匀强磁场，非相对论近似", 20, MUTED),
+            cn("质子在 B = 1.2 T 的磁场中，T ≈ 54.7 ns", 20, MUTED),
         ).arrange(DOWN, buff=0.2).next_to(punch, DOWN, buff=0.42)
         self.add_fixed_in_frame_mobjects(notes)
 

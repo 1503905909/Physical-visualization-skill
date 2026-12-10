@@ -200,8 +200,8 @@
       <div class="legend" id="legend" aria-label="图例">
         <span class="lg"><i class="sw dot"></i>正离子</span>
         <span class="lg"><i class="sw track"></i>离子轨迹</span>
-        <span class="lg"><i class="sw ghost"></i>对比同位素</span>
-        <span class="lg"><i class="sw rej"></i>被挡掉的离子</span>
+        <span class="lg"><i class="sw ghost"></i>对比离子</span>
+        <span class="lg"><i class="sw rej"></i>偏转示意</span>
         <span class="lg"><i class="sw field"></i>电场 E</span>
       </div>
     </div>
@@ -248,8 +248,8 @@
 
         <div class="toggles">
           <label class="toggle"><input type="checkbox" id="showVectors" checked /><span>速度与受力矢量</span></label>
-          <label class="toggle"><input type="checkbox" id="showGhost" checked /><span>对比同位素</span></label>
-          <label class="toggle"><input type="checkbox" id="showRejected" checked /><span>被挡掉的离子</span></label>
+          <label class="toggle"><input type="checkbox" id="showGhost" checked /><span>对比离子</span></label>
+          <label class="toggle"><input type="checkbox" id="showRejected" checked /><span>偏转示意</span></label>
         </div>
       </div>
 
@@ -284,7 +284,7 @@
       <p id="dNote">—</p>
 
       <h3>模型假设</h3>
-      <p>忽略重力；非相对论（v ≪ c）；忽略边缘场与离子间相互作用；底片处为真空。本页只演示正离子：若换成负离子，电场力与洛伦兹力同时反向，v = E/B₁ 仍成立，但轨迹向上偏。</p>
+      <p>忽略重力；非相对论（v ≪ c）；忽略边缘场与离子间相互作用；运动区域为真空；质量取 m ≈ Au（u 为原子质量单位），不使用核素精确质量。动画时间为演示尺度，不代表真实飞行时间；橙色虚线仅示意未选中离子的初始偏转方向，不是定量轨迹。任意拖动质量数时显示假想离子，只有点击核素预设才指定元素及同位素关系。本页只演示正离子：若换成负离子，电场力与洛伦兹力同时反向，v = E/B₁ 仍成立，但轨迹向上偏。</p>
 
       <h3>课堂观察</h3>
       <ol>
@@ -386,6 +386,7 @@
         B2: DEFAULTS.B2,
         A1: DEFAULTS.A1,
         dA: DEFAULTS.dA,
+        preset: "ne20",
         z: DEFAULTS.z,
         rangeCm: DEFAULTS.rangeCm,
         playing: false,
@@ -461,7 +462,8 @@
       }
 
       function ionLabel(A) {
-        const core = NUCLIDE[A] || ("A=" + A);
+        const core = state.preset ? NUCLIDE[A] : null;
+        if (!core) return "假想离子 A=" + A + (state.z === 2 ? "（+2e）" : "（+e）");
         return core + (state.z === 2 ? "²⁺" : "⁺");
       }
 
@@ -529,7 +531,9 @@
 
       function ionState(t, R) {
         if (t <= SEL_TIME) {
-          return { phase: "select", x: GEO.beamStart + PATH_SPEED * t, y: GEO.beamY, u: 0, R: R };
+          const x = GEO.beamStart + PATH_SPEED * t;
+          const inSelector = x >= GEO.selPlateX0 && x <= GEO.selPlateX1;
+          return { phase: inSelector ? "select" : "drift", x: x, y: GEO.beamY, u: 0, R: R };
         }
         const s = (t - SEL_TIME) * PATH_SPEED;
         const u = Math.min(Math.PI, s / R);
@@ -798,7 +802,7 @@
         ctx.stroke();
         ctx.restore();
 
-        // 被挡掉的离子（v 偏小向上、v 偏大向下）
+        // 偏转示意（v 偏小向上、v 偏大向下）
         if (state.showRejected) {
           ctx.save();
           ctx.setLineDash([4, 5]);
@@ -905,6 +909,11 @@
       }
 
       function drawVectors(s, R) {
+        if (s.phase === "drift") {
+          arrow(s.x, s.y, s.x + 42, s.y, COLORS.vector, 2.6, 9);
+          text("v", s.x + 48, s.y - 12, { size: 13, color: COLORS.vector, halo: COLORS.bg });
+          return; // 选择器与偏转区之间为无场漂移段
+        }
         if (s.phase === "select") {
           // 电场力向上（画布向上为 -y），洛伦兹力向下，大小相等 => 合力为零
           arrow(s.x, s.y, s.x, s.y - 26, COLORS.forceE, 2.4, 8);
@@ -978,7 +987,7 @@
       function syncIsoButtons() {
         controls.isoButtons.forEach(function (btn) {
           const preset = ISOTOPES[btn.dataset.iso];
-          const active = preset && preset.A1 === state.A1 && preset.dA === state.dA;
+          const active = state.preset === btn.dataset.iso;
           btn.classList.toggle("active", Boolean(active));
         });
       }
@@ -1011,6 +1020,7 @@
       });
 
       controls.massSlider.addEventListener("input", function () {
+        state.preset = null;
         state.A1 = Number(controls.massSlider.value);
         state.A2 = clamp(state.A1 + state.dA, 1, 40);
         syncIsoButtons();
@@ -1041,6 +1051,7 @@
         btn.addEventListener("click", function (event) {
           const preset = ISOTOPES[btn.dataset.iso];
           if (!preset) { return; }
+          state.preset = btn.dataset.iso;
           state.A1 = preset.A1;
           state.dA = preset.dA;
           state.A2 = preset.A1 + preset.dA;
@@ -1069,7 +1080,8 @@
           render();
           return;
         }
-        restartPlayback();
+        if (!Number.isFinite(state.t) || state.t >= totalTime(metrics())) restartPlayback();
+        else setPlaying(true);
         if (event.detail > 0) { controls.playBtn.blur(); }
       });
 
@@ -1077,6 +1089,7 @@
         state.E = DEFAULTS.E;
         state.B1 = DEFAULTS.B1;
         state.B2 = DEFAULTS.B2;
+        state.preset = "ne20";
         state.A1 = DEFAULTS.A1;
         state.dA = DEFAULTS.dA;
         state.A2 = DEFAULTS.A1 + DEFAULTS.dA;
