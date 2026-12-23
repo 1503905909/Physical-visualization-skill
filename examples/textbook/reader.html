@@ -15,14 +15,14 @@ main{max-width:880px;margin:22px auto 60px;padding:0 14px}
 .hotspot:hover{border-color:rgba(178,58,46,.85);background:rgba(178,58,46,.06)}
 .hotspot .tag{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);white-space:nowrap;background:#b23a2e;color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;box-shadow:0 3px 10px rgba(0,0,0,.25);animation:pulse 1.8s infinite}
 @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}
-#panel{position:fixed;z-index:50;right:3vw;top:9vh;width:min(940px,94vw);height:82vh;background:#10181d;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.45);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+#panel{position:fixed;z-index:50;right:3vw;top:9vh;width:min(940px,94vw);height:82vh;background:transparent;border-radius:18px;box-shadow:none;display:none;flex-direction:column;overflow:visible;border:0}
 #panel.open{display:flex}
-#panel.docked{right:0;top:0;width:min(560px,96vw);height:100vh;border-radius:0}
-#bar{height:44px;flex:0 0 44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#1b262e;color:#eef4f6;cursor:move;user-select:none;touch-action:none}
-#bar b{font-size:14px;font-weight:600} #bar .sub{color:#9fb4bc;font-size:12px}
-#bar button{margin-left:6px;background:#2b3b45;color:#eef4f6;border:0;border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px}
-#bar button:hover{background:#3a4f5c} #bar .sp{flex:1}
-#panel iframe{flex:1;width:100%;border:0;background:#000}
+#panel.docked{right:10px;top:0;width:min(560px,96vw);height:100vh}
+#bar{height:44px;flex:0 0 44px;display:flex;align-items:center;gap:8px;padding:0 4px;background:transparent;color:#20313a;cursor:move;user-select:none;touch-action:none;text-shadow:0 1px 6px rgba(255,255,255,.9)}
+#bar b{font-size:14px;font-weight:600} #bar .sub{color:#5d7480;font-size:12px}
+#bar button{margin-left:6px;background:rgba(255,255,255,.88);color:#20313a;border:1px solid rgba(32,49,58,.18);border-radius:99px;padding:6px 13px;cursor:pointer;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#bar button:hover{background:#fff} #bar .sp{flex:1}
+#panel iframe{flex:1;width:100%;border:0;background:transparent;border-radius:18px;box-shadow:0 18px 55px rgba(20,40,50,.35)}
 .hint{max-width:880px;margin:0 auto 10px;padding:0 14px;color:#666;font-size:13px}
 @media(max-width:640px){#panel{right:0;top:auto;bottom:0;width:100vw;height:76vh;border-radius:16px 16px 0 0}}
 </style></head><body>
