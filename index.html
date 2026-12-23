@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>高中物理电磁学可视化资源库</title>
-<meta name="description" content="生成式人工智能辅助开发 · 交互仿真与课堂动画">
+<title>高中物理可视化资源库</title>
+<meta name="description" content="生成式人工智能辅助开发 · 交互仿真、课堂动画与可视化电子教材">
 <style>
 :root{
   --bg:#f6f8fa; --card:#fff; --ink:#16232b; --muted:#5d7480;
@@ -60,6 +60,8 @@ main.wrap{padding-bottom:48px}
   font-weight:600;letter-spacing:.3px;color:#fff}
 .badge-html{background:var(--teal)}
 .badge-manim{background:#8a5a12}
+.badge-textbook{background:#b23a2e}
+.group[data-group="textbook"] .group-title::before{background:#b23a2e}
 .body{padding:12px 14px 5px;flex:1}
 .kicker{font-size:12px;color:var(--teal);font-weight:600;letter-spacing:.2px}
 .body h2{margin:6px 0 6px;font-size:15.5px;line-height:1.4}
@@ -101,13 +103,14 @@ main.wrap{padding-bottom:48px}
 
 <header class="hero">
   <div class="wrap">
-    <h1>高中物理电磁学可视化资源库</h1>
-    <p>生成式人工智能辅助开发 · 交互仿真与课堂动画</p>
+    <h1>高中物理可视化资源库</h1>
+    <p>生成式人工智能辅助开发 · 交互仿真、课堂动画与可视化电子教材</p>
     <div class="stats">
-      <span class="stat">共 17 个资源</span>
+      <span class="stat">共 18 个资源</span>
+      <span class="stat">可视化电子教材 1</span>
       <span class="stat">交互仿真 11</span>
       <span class="stat">讲解动画 6</span>
-      <span class="stat">覆盖 2 册 · 5 章</span>
+      <span class="stat">覆盖 3 册 · 6 章</span>
     </div>
   </div>
 </header>
@@ -115,13 +118,23 @@ main.wrap{padding-bottom:48px}
 <div class="bar">
   <div class="wrap">
     <input type="search" id="q" placeholder="搜索知识点、章节或关键词（按 / 聚焦）" aria-label="搜索资源">
-    <div class="chips" id="typeChips"><button class="chip" data-type="all" aria-pressed="true">全部</button><button class="chip" data-type="html" aria-pressed="false">交互仿真（11）</button><button class="chip" data-type="manim" aria-pressed="false">讲解动画（6）</button></div>
-    <div class="chips" id="chapChips"><button class="chip" data-chapter="all" aria-pressed="true">全部章节</button><button class="chip" data-chapter="必修三 · 第九章" aria-pressed="false">必修三 · 第九章</button><button class="chip" data-chapter="必修三 · 第十章" aria-pressed="false">必修三 · 第十章</button><button class="chip" data-chapter="必修三 · 第十三章" aria-pressed="false">必修三 · 第十三章</button><button class="chip" data-chapter="选必二 · 第一章" aria-pressed="false">选必二 · 第一章</button><button class="chip" data-chapter="选必二 · 第三章" aria-pressed="false">选必二 · 第三章</button></div>
+    <div class="chips" id="typeChips"><button class="chip" data-type="all" aria-pressed="true">全部</button><button class="chip" data-type="html" aria-pressed="false">交互仿真（11）</button><button class="chip" data-type="manim" aria-pressed="false">讲解动画（6）</button><button class="chip" data-type="textbook" aria-pressed="false">可视化电子教材（1）</button></div>
+    <div class="chips" id="chapChips"><button class="chip" data-chapter="all" aria-pressed="true">全部章节</button><button class="chip" data-chapter="必修一 · 第一章" aria-pressed="false">必修一 · 第一章</button><button class="chip" data-chapter="必修三 · 第九章" aria-pressed="false">必修三 · 第九章</button><button class="chip" data-chapter="必修三 · 第十章" aria-pressed="false">必修三 · 第十章</button><button class="chip" data-chapter="必修三 · 第十三章" aria-pressed="false">必修三 · 第十三章</button><button class="chip" data-chapter="选必二 · 第一章" aria-pressed="false">选必二 · 第一章</button><button class="chip" data-chapter="选必二 · 第三章" aria-pressed="false">选必二 · 第三章</button></div>
   </div>
 </div>
 
 <main class="wrap">
   <p class="count" id="count"></p>
+
+  <section class="group" data-group="textbook">
+    <div class="group-head">
+      <h2 class="group-title">可视化电子教材</h2>
+      <p class="group-sub">按教材页码逐个知识点开发，点击进入场景 · 共 <span data-count="textbook">1</span> 个</p>
+    </div>
+    <div class="grid">
+<article class="card" data-type="textbook" data-chapter="必修一 · 第一章" data-search="参考系 卧看满天云不动 陈与义 必修一 · 第一章 运动的描述 教材第17页 相对运动 榆堤 云 船 3D"><a class="thumb poster" href="examples/textbook/reference_frame_boat_html.html" target="_blank" rel="noopener"><span class="badge badge-textbook">可视化电子教材</span><span class="poster-scene">卧看满天云不动</span><span class="poster-note">必修一 · 教材第 17 页 · 图 1.1-3</span></a><div class="body"><div class="kicker">必修一 · 第一章 · 运动的描述 · 教材第17页</div><h2><a href="examples/textbook/reference_frame_boat_html.html" target="_blank" rel="noopener">参考系：卧看满天云不动</a></h2><p class="desc">陈与义乘船出游的3D场景：切换榆堤、船、云三种参考系，调船速与云速，亲手发现“云不动”成立的条件，理解运动的相对性。</p><div class="tags"><span class="tag">参考系</span><span class="tag">相对运动</span><span class="tag">3D</span><span class="tag">教材第17页</span></div></div><div class="foot"><a class="btn" href="examples/textbook/reference_frame_boat_html.html" target="_blank" rel="noopener">进入场景 ↗</a><span class="hint">单文件，双击即可离线运行</span></div></article>
+    </div>
+  </section>
 
   <section class="group" data-group="html">
     <div class="group-head">
